@@ -1,3 +1,5 @@
+#import "utils.typ"
+
 /// Theme system for pepentation presentations.
 ///
 /// This module provides theme presets that can be used with `setup-presentation`.
@@ -23,6 +25,28 @@
 /// # Theme Properties
 /// - `section-subtitle-size`: Font size for section subtitles (default: `1em`).
 /// - `section-subtitle-position`: Where to display section subtitles. Options: `"inside"` (within title box with separator line), `"below"` (below title box). Default: `"inside"`.
+///
+/// # Reading Theme Colors
+/// The colors a presentation actually renders with are the *resolved* ones: the
+/// theme you passed to `setup-presentation`, merged over `default-theme`. This
+/// module owns that resolution, so document code can read the same values.
+///
+/// The simplest way is `resolve-theme` from `lib.typ`, which returns the
+/// resolved dictionary. Bind it once and every color is a plain value:
+/// ```typ
+/// #let my-theme = resolve-theme(themes.theme-azure-breeze)
+/// #show: setup-presentation.with(theme: my-theme)
+///
+/// #let accent = my-theme.primary
+/// #rect(fill: accent, width: 2em)
+/// ```
+///
+/// When the theme is chosen elsewhere, read the live one instead. State reads
+/// need a `context` in Typst, so `theme-color` from `lib.typ` must be called
+/// from inside one:
+/// ```typ
+/// #context rect(fill: theme-color("primary"), width: 2em)
+/// ```
 ///
 /// Default theme structure with all available options.
 #let default-theme = (
@@ -52,6 +76,58 @@
     failure-color: rgb("#ef4444"),
   ),
 )
+
+/// The live state holding the theme the presentation resolved to.
+///
+/// `setup-presentation` updates this once, before any document content is laid
+/// out. The default is `default-theme` rather than `none` so that reading the
+/// state before (or without) `setup-presentation` yields a usable theme instead
+/// of panicking.
+///
+/// States in Typst are keyed by name, so `state("pepentation-theme")` refers to
+/// this same state no matter which module constructs it.
+#let theme-state = state("pepentation-theme", default-theme)
+
+/// Merges a user theme over `default-theme` and returns the complete theme.
+///
+/// Only keys that `default-theme` defines are kept; anything else in `theme` is
+/// dropped, which is what makes partial themes and `..`-spread dictionaries
+/// work. Nested dictionaries such as `blocks` merge recursively.
+#let resolve(theme) = utils.merge-nested-dictionary(default-theme, theme)
+
+/// Reads a single color out of a theme dictionary by dotted key path.
+///
+/// `primary` and `blocks.info-color` both work. Each path segment is checked
+/// against the dictionary so a typo reports the valid keys at that level
+/// instead of failing with a bare "dictionary does not contain key", and the
+/// final value is checked to be a color, because most tokens are colors but not
+/// all of them.
+///
+/// `fallback` is returned instead when the stored value is `none`, which is how
+/// `code-text` is configured to mean "inherit".
+#let color-at(theme, key, fallback: none) = {
+  let path = key.split(".")
+  let value = theme
+  for segment in path {
+    assert(
+      type(value) == dictionary,
+      message: "theme key `" + key + "` does not name a color: `" + segment + "` is not a group",
+    )
+    assert(
+      segment in value.keys(),
+      message: "unknown theme key `" + segment + "` in `" + key + "`; valid keys here: " + repr(value.keys()),
+    )
+    value = value.at(segment)
+  }
+  if value == none {
+    return fallback
+  }
+  assert(
+    type(value) == color,
+    message: "theme key `" + key + "` is not a color but " + repr(value),
+  )
+  value
+}
 
 /// Azure Breeze - Light blue theme with a fresh, airy feel.
 #let theme-azure-breeze = (
@@ -438,6 +514,8 @@
   main-text: rgb("#d1fae5"),
   sub-text: rgb("#ffffff"),
   sub-text-dimmed: rgb("#6ee7b7"),
+  section-subtitle-size: 1em,
+  section-subtitle-position: "inside",
   code-background: rgb("#052e1f"),
   code-text: rgb("#6ee7b7"),
   dark: true,

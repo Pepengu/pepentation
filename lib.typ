@@ -132,6 +132,223 @@
 /// ```
 #let failure = blocks.failure
 
+/// Resolves a theme against the defaults and returns the complete theme.
+///
+/// This is the same resolution `setup-presentation` performs, exposed as a plain
+/// function so document code can get the colors a theme will actually render
+/// with. The result is an ordinary dictionary of plain values, which is what
+/// makes it usable anywhere — including in places that expect a color rather
+/// than content.
+///
+/// Bind it once and read colors off it directly:
+///
+/// # Example
+/// ```typ
+/// #import "@preview/pepentation:0.3.0": *
+///
+/// #let my-theme = resolve-theme(themes.theme-azure-breeze)
+///
+/// #show: setup-presentation.with(theme: my-theme)
+///
+/// #let accent = my-theme.primary
+/// #rect(fill: accent, width: 2em)
+///
+/// #text(fill: my-theme.blocks.info-color)[matches the info block]
+/// ```
+///
+/// Keys the theme does not define are dropped, so partial dictionaries are fine:
+///
+/// ```typ
+/// #let my-theme = resolve-theme((
+///   ..themes.theme-azure-breeze,
+///   primary: rgb("#FF0000"),
+/// ))
+/// ```
+///
+/// # Parameters
+/// - `theme` (dictionary or none): A theme dictionary, a preset, or a
+///   `..`-spread of one. `none` yields the default theme.
+///
+/// # Returns
+/// A dictionary containing every theme key, with defaults filled in.
+#let resolve-theme(theme) = themes.resolve(theme)
+
+/// The live state holding the theme the presentation resolved to.
+///
+/// `setup-presentation` updates this before any document content is laid out.
+/// Reading it requires a `context` block in Typst, so in most cases prefer
+/// `resolve-theme`, or use `active-theme` / `theme-color`, which wrap the read.
+///
+/// # Example
+/// ```typ
+/// #context rect(fill: theme-color("primary"), width: 2em)
+/// ```
+#let theme-state = themes.theme-state
+
+/// Returns the theme the presentation resolved to.
+///
+/// Useful when you need several colors at once, or a color plus a non-color
+/// token such as `dark` or `section-subtitle-position`.
+///
+/// Typst can only read state inside a `context` block, so this function must be
+/// called from one. If you can bind the theme up front instead, use
+/// `resolve-theme` and read the fields directly — that form needs no `context`.
+///
+/// # Example
+/// ```typ
+/// #context {
+///   let t = active-theme()
+///   rect(fill: t.primary)
+///   rect(fill: t.secondary)
+/// }
+/// ```
+///
+/// # Returns
+/// A dictionary containing every theme key, with defaults filled in.
+#let active-theme() = theme-state.get()
+
+/// Returns one color from the theme the presentation resolved to.
+///
+/// Accepts either a top-level token or a dotted path into `blocks`, and reports
+/// the valid keys if the name is wrong, rather than failing with a bare
+/// "dictionary does not contain key".
+///
+/// Typst can only read state inside a `context` block, so this function must be
+/// called from one. For a color you can hold onto without a `context`, use
+/// `resolve-theme`, or `theme-text` / `theme-box` which supply one for you.
+///
+/// # Parameters
+/// - `key` (string): The token to read, e.g. `"primary"`, `"sub-text-dimmed"`
+///   or `"blocks.info-color"`.
+/// - `fallback` (any, default: `none`): Returned when the token is `none`, which
+///   is how `code-text` means "inherit the surrounding text color".
+///
+/// # Example
+/// ```typ
+/// #context rect(fill: theme-color("primary"), width: 2em)
+///
+/// #context rect(fill: theme-color("blocks.warning-color"), width: 2em)
+///
+/// #text(fill: theme-color("main-text"))[...]  // inside a context block
+/// ```
+///
+/// # Returns
+/// The color stored under `key`.
+#let theme-color(key, fallback: none) = themes.color-at(theme-state.get(), key, fallback: fallback)
+
+/// Styles text in one of the theme's colors.
+///
+/// A shorthand for `text(fill: theme-color(key), ..)`, so it works in content
+/// position without wrapping the call site in a `context` block.
+///
+/// # Parameters
+/// - `key` (string): The theme token to color the text with, e.g. `"primary"`
+///   or `"blocks.info-color"`.
+/// - `fallback` (any, default: `none`): Returned when the token is `none`.
+/// - `body` (content): The text to style.
+///
+/// # Example
+/// ```typ
+/// #theme-text("primary")[Section highlight]
+/// #theme-text("blocks.success-color")[Passed]
+/// ```
+#let theme-text(key, fallback: none, body) = context {
+  text(fill: themes.color-at(theme-state.get(), key, fallback: fallback), body)
+}
+
+/// Fills a box with one of the theme's colors.
+///
+/// The defaults match how the built-in presentation blocks are drawn, so a
+/// `theme-box` with no further arguments reads like one of them.
+///
+/// # Parameters
+/// - `key` (string): The theme token to fill with, e.g. `"primary"` or
+///   `"blocks.quote-color"`.
+/// - `fallback` (any, default: `none`): Returned when the token is `none`.
+/// - `body` (content): The content to place inside the box.
+/// - `radius` (length, default: `1em`): Corner radius, matching presentation blocks.
+/// - `inset` (length, default: `1em`): Padding, matching presentation blocks.
+///
+/// # Example
+/// ```typ
+/// #theme-box("primary", inset: 0.6em)[Callout]
+/// #theme-box("blocks.info-color")[A block-styled note]
+/// ```
+#let theme-box(
+  key,
+  fallback: none,
+  radius: 1em,
+  inset: 1em,
+  body,
+) = context {
+  box(
+    fill: themes.color-at(theme-state.get(), key, fallback: fallback),
+    radius: radius,
+    inset: inset,
+    body,
+  )
+}
+
+/// Runs a function with the resolved theme, providing the `context` for you.
+///
+/// The callback receives the theme dictionary, so colors read inside it are
+/// plain values usable in any position. This is the ergonomic form of
+/// `active-theme` for code that needs several colors at once.
+///
+/// # Parameters
+/// - `body` (function): Called with the resolved theme dictionary; its result
+///   is returned.
+///
+/// # Example
+/// ```typ
+/// #with-theme(t => [
+///   #rect(fill: t.primary, width: 2em)
+///   #rect(fill: t.blocks.info-color, width: 2em)
+/// ])
+/// ```
+#let with-theme(body) = context body(active-theme())
+
+/// Returns the inline-code background a presentation block uses for its own code.
+///
+/// A derived color rather than a stored token: it is computed from the block's
+/// color and the theme's `dark` flag. Use it to style code that should sit
+/// inside a block of the same type and match it exactly.
+///
+/// Typst can only read state inside a `context` block, so this function must be
+/// called from one.
+///
+/// # Parameters
+/// - `block-type` (string): The block type, e.g. `"warning"` or `"info"`.
+///
+/// # Example
+/// ```typ
+/// #context rect(fill: block-code-background("info"), width: 2em)
+/// ```
+///
+/// # Returns
+/// The background color for inline code inside that block.
+#let block-code-background(block-type) = {
+  blocks.block-code-background(block-type, theme-state.get())
+}
+
+/// Returns the dimmed color the navigation header draws inactive entries with.
+///
+/// A derived color rather than a stored token: it is `sub-text` at 50%
+/// transparency. Use it for anything meant to sit alongside the header's
+/// inactive labels.
+///
+/// Typst can only read state inside a `context` block, so this function must be
+/// called from one.
+///
+/// # Example
+/// ```typ
+/// #context text(fill: header-dim-color())[Matches the header]
+/// ```
+///
+/// # Returns
+/// The dimmed header text color.
+#let header-dim-color() = layout.header-dim-color(theme-state.get())
+
 /// Creates a section slide with an optional subtitle.
 ///
 /// This function creates a dedicated section title slide with a title and
@@ -252,7 +469,7 @@
   assert(locale in ("RU", "EN"))
   assert(table-of-contents in ("none", "detailed", "simple"))
 
-  let theme-state = state("pepentation-theme", none)
+  let theme-state = themes.theme-state
 
   let title-slide-config = utils.merge-dictionary((
     enable: false, title: none, authors: (), institute: none
@@ -275,8 +492,7 @@
     footer-config.authors = ()
   }
 
-  let default-theme = themes.default-theme
-  let theme-config = utils.merge-nested-dictionary(default-theme, theme)
+  let theme-config = themes.resolve(theme)
 
   theme-state.update(theme-config)
 

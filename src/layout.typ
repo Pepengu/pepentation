@@ -273,6 +273,13 @@
   clusters.slice(0, low).join("", default: "") + "…"
 }
 
+/// The dimmed text color the navigation header draws inactive entries with.
+///
+/// This is a derived color rather than a stored token. It is exposed through
+/// `lib.typ` as `header-dim-color` so that anything meant to sit alongside the
+/// header's inactive labels matches them exactly.
+#let header-dim-color(theme) = theme.sub-text.rgb().transparentize(50%)
+
 /// Renders the navigation header with section titles and progress tracker.
 ///
 /// The header displays:
@@ -307,7 +314,7 @@
       if n > 0 { n - 1 } else { 0 }
     }
 
-    let dim-color = theme.sub-text.rgb().transparentize(50%)
+    let dim-color = header-dim-color(theme)
     let active-color = theme.sub-text
 
     let section-title = ""

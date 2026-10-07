@@ -1,3 +1,5 @@
+#import "themes.typ"
+
 /// Styles inline code blocks with a background color.
 ///
 /// This is an internal helper function that applies styling to raw code blocks.
@@ -28,12 +30,32 @@
 ///
 /// For dark themes: lighten block color to create lighter code background.
 /// For light themes: darken block color to create darker code background.
-#let _block-code-background(base-code-bg, block-color, is-dark-theme) = {
+#let _block-code-background(block-color, is-dark-theme) = {
   if is-dark-theme {
     block-color.rgb().lighten(30%).transparentize(50%)
   } else {
     block-color.rgb().darken(20%).transparentize(50%)
   }
+}
+
+/// The inline-code background a presentation block uses for its own code.
+///
+/// This is a derived color rather than a stored token: it is computed from the
+/// block's color and the theme's `dark` flag every time the block renders. It is
+/// exposed through `lib.typ` as `block-code-background` so that code styled to
+/// match a block matches the block exactly.
+///
+/// # Parameters
+/// - `block-type` (str): The block type, e.g. `"warning"` or `"info"`.
+/// - `theme` (dictionary): A resolved theme dictionary.
+///
+/// # Returns
+/// The background color for inline code inside that block.
+#let block-code-background(block-type, theme) = {
+  _block-code-background(
+    themes.color-at(theme, "blocks." + block-type + "-color"),
+    theme.dark,
+  )
 }
 
 /// Creates a styled presentation block with a colored background.
@@ -49,12 +71,10 @@
 /// # Returns
 /// A styled box containing the content with appropriate background and padding.
 #let _presentation-block(block-type: str, content: none) = context {
-  let theme = state("pepentation-theme").get()
-  let block-color = theme.blocks.at(block-type + "-color")
-  let base-code-bg = theme.code-background
+  let theme = themes.theme-state.get()
+  let block-color = themes.color-at(theme, "blocks." + block-type + "-color")
   let code-text = theme.code-text
-  let is-dark = theme.dark
-  let block-code-bg = _block-code-background(base-code-bg, block-color, is-dark)
+  let block-code-bg = block-code-background(block-type, theme)
   show raw.where(block: false): it => _style-raw(code-background: block-code-bg, code-text: code-text, content: it.text)
   box(
     fill: block-color.transparentize(50%),

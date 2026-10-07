@@ -324,6 +324,118 @@ You can create your own theme by defining a dictionary with all theme properties
 )
 ```
 
+### Reading Theme Colors
+
+To color your own elements to match the presentation, read the colors off the
+*resolved* theme — your overrides merged over the defaults.
+
+#### Option 1: Bind the theme (recommended)
+
+`resolve-theme` returns the complete theme as plain values, so every color is
+usable anywhere, including places that expect a color rather than content. No
+`context` needed.
+
+```typst
+#import "@preview/pepentation:0.3.0": *
+
+#let my-theme = resolve-theme(themes.theme-azure-breeze)
+
+#show: setup-presentation.with(
+  theme: my-theme,
+)
+
+#let accent = my-theme.primary
+
+#rect(fill: accent, width: 2em)
+
+#text(fill: my-theme.blocks.info-color)[Matches the info block]
+```
+
+Works with any partial dictionary too:
+
+```typst
+#let my-theme = resolve-theme((
+  ..themes.theme-azure-breeze,
+  primary: rgb("#FF0000"),
+))
+```
+
+#### Option 2: Read the live theme
+
+When the theme is chosen somewhere else, read the one the presentation actually
+resolved to. Typst can only read state inside a `context` block, so these calls
+must be made from one.
+
+```typst
+#context rect(fill: theme-color("primary"), width: 2em)
+
+#context {
+  let t = active-theme()
+  rect(fill: t.primary)
+  rect(fill: t.secondary)
+}
+```
+
+`with-theme` hands you the theme and supplies the `context`, which is handy when
+you need several colors at once:
+
+```typst
+#with-theme(t => [
+  #rect(fill: t.primary, width: 2em)
+  #rect(fill: t.blocks.info-color, width: 2em)
+])
+```
+
+#### Option 3: One-liners
+
+These work in content position and supply the `context` themselves:
+
+```typst
+#theme-text("primary")[Section highlight]
+
+#theme-box("primary", inset: 0.6em)[Callout]
+#theme-box("blocks.info-color")[A block-styled note]
+```
+
+#### Available Functions
+
+| Function | Description |
+| :--- | :--- |
+| **`resolve-theme(theme)`** | Returns the complete resolved theme as plain values. No `context` needed. |
+| `theme-state` | The live theme state. Read it inside a `context` block. |
+| `active-theme()` | Returns the resolved theme. Requires `context`. |
+| `theme-color(key, fallback: none)` | Returns one color by dotted key path. Requires `context`. |
+| `theme-text(key, .., body)` | Text in a theme color. |
+| `theme-box(key, .., body)` | Box filled with a theme color. |
+| `with-theme(body)` | Calls a function with the theme, supplying the `context`. |
+| `block-code-background(block-type)` | The derived inline-code background a block uses. Requires `context`. |
+| `header-dim-color()` | The derived dimmed color of inactive header entries. Requires `context`. |
+
+`theme-color` accepts either a top-level token or a dotted path, and names the
+valid keys if you misspell one:
+
+```typst
+#context rect(fill: theme-color("primary"), width: 2em)
+#context rect(fill: theme-color("sub-text-dimmed"), width: 2em)
+#context rect(fill: theme-color("blocks.warning-color"), width: 2em)
+```
+
+```typst
+#context theme-color("prmary")
+// error: assertion failed: unknown theme key `prmary` in `prmary`; valid keys here: ...
+```
+
+Two colors are worth calling out:
+
+- **`code-text`** is `none` by default, meaning "inherit the surrounding text
+  color". Pass `fallback:` to pick a concrete color instead:
+  ```typst
+  #context text(fill: theme-color("code-text", fallback: theme-color("main-text")))[...]
+  ```
+- **`dark`** is a boolean, not a color, and so are `section-subtitle-size` and
+  `section-subtitle-position`. Reading those through `theme-color` reports that
+  rather than failing obscurely; read them off the dictionary instead.
+
 ## Configuration Options
 
 These are the parameters available in the `setup-presentation` function:
