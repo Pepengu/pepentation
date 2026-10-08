@@ -136,7 +136,7 @@ Pepentation offers two different styles for the table of contents:
 The header is a navigation aid, not a content area, so it never grows past a fixed budget. This keeps your slide body in the same place on every page:
 
 - **Section titles** are typeset at the full header size and shrunk (down to `9pt`) until the title fits on at most two lines. Longer titles are truncated with an ellipsis, so a verbose section name never pushes the slide body down.
-- **Progress trackers** show one dot per slide in the section, filled row by row up to three rows per section. A section that overflows those three rows is compacted: while at most a quarter of its slides are dropped, the shown dots are kept and a trailing `…` marks the remainder; beyond that, the slides are bucketed evenly, so each dot covers roughly the same number of slides.
+- **Progress trackers** show one dot per slide in the section, filled row by row up to three rows per section. A section that overflows those three rows is compacted: while at most a quarter of its slides are dropped, the shown dots are kept and a trailing `…` marks the remainder; beyond that, the slides are bucketed evenly, so each dot covers roughly the same number of slides. Pass `tracker: false` to `setup-presentation` to drop the dots and keep only the section titles; the titles and their column layout stay exactly as they are.
 - **Section titles are left-aligned**, one column per section, separated by a small gap, so the header reads as a single list from the left margin onwards.
 
 A section can also replace the text the header shows for it, which is useful when
@@ -479,5 +479,6 @@ These are the parameters available in the `setup-presentation` function:
 | `theme.blocks.failure-color` | Color for failure blocks | `rgb("#ef4444")` |
 | **`table-of-contents`** | Style for the table of contents (`"none"`, `"detailed"`, `"simple"`) | `"detailed"` |
 | **`header`** | Show the navigation header | `true` |
+| **`tracker`** | Show the slide progress dots in the header | `true` |
 | **`locale`** | Language ("EN" or "RU") | `"EN"` |
 | **`height`** | Slide height (aspect ratio fixed at 16:10) | `12cm` |

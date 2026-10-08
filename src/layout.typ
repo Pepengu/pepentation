@@ -294,15 +294,19 @@
 ///   - `◦` for upcoming slides
 ///   The tracker is measured instead of guessed, and its height is capped, so
 ///   that it never pushes the slide content down, no matter how long the talk
-///   is (see `render-tracker`).
+///   is (see `render-tracker`). It is also optional: with `tracker: false` the
+///   header keeps the section titles alone.
 ///
 /// # Parameters
 /// - `theme` (dictionary): Theme configuration containing color settings.
 /// - `width` (length): Width available to the header, excluding page margins.
+/// - `tracker` (boolean): Whether to draw the slide progress dots. The section
+///   titles, and the column layout they are fitted into, are the same either
+///   way, so hiding the dots does not rescale the titles.
 ///
 /// # Returns
 /// A content block containing the rendered header with navigation.
-#let create-header(theme, width) = {
+#let create-header(theme, width, tracker: true) = {
   context {
     set text(size: header-title-size, weight: "regular")
 
@@ -354,7 +358,9 @@
     if sections.len() == 0 { return }
 
     let num-sections = sections.len()
-    let widths = glyph-widths(header-title-size)
+    // Only the tracker measures glyphs, so there is nothing to measure without
+    // it.
+    let widths = if tracker { glyph-widths(header-title-size) }
     // The columns share the width evenly, and a gutter keeps neighbouring
     // sections apart instead of letting their titles touch.
     let cell-width = calc.max(
@@ -387,10 +393,16 @@
         title = truncate-title(title, title-size, cell-width, title-lines)
       }
 
-      let rows = render-tracker(
-        section.dots, widths, cell-width,
-        header-max-tracker-rows, header-hide-limit,
-      )
+      // No tracker means no rows, which is what an empty `render-tracker` result
+      // already spreads to.
+      let rows = if tracker {
+        render-tracker(
+          section.dots, widths, cell-width,
+          header-max-tracker-rows, header-hide-limit,
+        )
+      } else {
+        ()
+      }
 
       // A section without a title gets no title box at all, instead of a blank
       // line above its dots. Cells with a title keep the shared box height, so

@@ -422,6 +422,8 @@
 /// - `height` (length, default: `12cm`): Slide height (aspect ratio fixed at 16:10).
 /// - `table-of-contents` (string, default: `"detailed"`): Style for the table of contents. Options: `"none"`, `"detailed"`, `"simple"`. Use `"none"` to disable the table of contents.
 /// - `header` (boolean, default: `true`): Whether to show the navigation header with progress tracker.
+/// - `tracker` (boolean, default: `true`): Whether to draw the slide progress dots in the navigation header.
+///   With `tracker: false` the header keeps only the section titles. Has no effect when `header` is `false`.
 /// - `locale` (string, default: `"EN"`): Language locale, either `"EN"` or `"RU"`.
 /// - `content` (content): The content of your presentation.
 ///
@@ -449,6 +451,7 @@
 ///   ),
 ///   table-of-contents: "detailed",  // or "simple" or "none"
 ///   header: true,
+///   tracker: true,  // or false to show only the section titles
 ///   locale: "EN"
 /// )
 ///
@@ -463,6 +466,7 @@
   height: 12cm,
   table-of-contents: "detailed",
   header: true,
+  tracker: true,
   locale: "EN",
   content
 ) = {
@@ -651,7 +655,7 @@ show heading.where(level: 1): it => {
         width: 100%,
         outset: (left: 2em, right: 2em, top: 1em, bottom: 0.2em),
         fill: theme-config.primary,
-        layout.create-header(theme-config, page-width - page-margin * 2)
+        layout.create-header(theme-config, page-width - page-margin * 2, tracker: tracker)
       ))
     }
 
