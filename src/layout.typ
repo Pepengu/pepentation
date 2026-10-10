@@ -1,10 +1,13 @@
 #import "utils.typ"
 
-/// Font size of the header titles in their unscaled form.
-#let header-title-size = 14pt
-
-/// Lower bound for automatic title shrinking in the header.
-#let header-min-title-size = 9pt
+/// Font size of the header titles.
+///
+/// The header sets every section title at this size instead of shrinking them to
+/// fit their columns, the way the footer keeps its labels at their configured
+/// size: a navigation label that grows with the deck is harder to scan than one
+/// that stays put. A title that does not fit its column wraps into
+/// `header-max-title-lines` lines and is then truncated with `…`.
+#let header-title-size = 9pt
 
 /// Maximum number of lines a header title may occupy.
 #let header-max-title-lines = 2
@@ -226,34 +229,46 @@
   title-height(title, size, max-width, build: build) <= budget
 }
 
-/// Returns the largest size at which every title fits into `max-lines` lines.
+/// Returns the number of lines the tallest of `titles` needs at a given size.
+///
+/// The result is the maximum over all titles, not the count of any one of them:
+/// every cell shares a single title box, so a cell whose title needs fewer lines
+/// leaves the rest of the box empty rather than lifting its tracker out of line
+/// with the trackers next to it.
+///
+/// A title that needs more than `max-lines` lines does not raise the result
+/// either. This is where the header and the footer part ways: `footer-rows`
+/// answers `none` for a label it cannot fit, so that the footer shrinks and
+/// finally fails the build instead of dropping text, while the header answers
+/// `max-lines` and lets its caller truncate the title, because a section name
+/// cut short with an ellipsis is a worse header than a lost author name is a
+/// footer.
 ///
 /// # Parameters
 /// - `titles` (array): Titles to fit.
-/// - `widths` (array): Available width per title.
-/// - `max-lines` (integer): Maximum number of lines per title.
-/// - `max-size` (length): Largest size to try.
-/// - `min-size` (length): Smallest size to try.
+/// - `size` (length): Font size to measure at.
+/// - `max-width` (length): Width of a single line.
+/// - `max-lines` (integer): Largest row count that is still of interest.
+/// - `build` (function): Function that renders the text being measured,
+///   `header-text` by default.
 ///
 /// # Returns
-/// The fitted size, or `none` if even `min-size` is too large.
-#let fit-size(titles, widths, max-lines, max-size, min-size) = {
-  let size = max-size
-  while size >= min-size {
-    // The line budget only depends on the size, so it is measured once per
-    // step instead of once per title.
-    let budget = line-budget(size, max-lines)
+/// The number of lines, between `1` and `max-lines`.
+#let title-rows(titles, size, max-width, max-lines, build: header-text) = {
+  let rows = max-lines
+  for lines in range(1, max-lines + 1) {
+    // Every candidate is measured against its own row budget: the budget of
+    // `max-lines` lines would let a title of two rows pass as one.
     let fits = true
-    for (i, title) in titles.enumerate() {
-      if not title-fits(title, size, widths.at(i), max-lines, budget: budget) {
+    for title in titles {
+      if not title-fits(title, size, max-width, lines, build: build) {
         fits = false
         break
       }
     }
-    if fits { return size }
-    size -= 0.5pt
+    if fits { return lines }
   }
-  none
+  rows
 }
 
 /// Truncates a title to the longest prefix that still fits, adding `…`.
@@ -273,21 +288,30 @@
   clusters.slice(0, low).join("", default: "") + "…"
 }
 
-/// The dimmed text color the navigation header draws inactive entries with.
+/// The dimmed text color the navigation header draws every section but the
+/// current one with.
+///
+/// A section that has already been passed is dimmed exactly like one that has
+/// not been reached yet, so within the non-current sections the progress dots
+/// are the only cue telling the two apart.
 ///
 /// This is a derived color rather than a stored token. It is exposed through
 /// `lib.typ` as `header-dim-color` so that anything meant to sit alongside the
-/// header's inactive labels matches them exactly.
+/// header's dimmed labels matches them exactly.
 #let header-dim-color(theme) = theme.sub-text.rgb().transparentize(50%)
 
 /// Renders the navigation header with section titles and progress tracker.
 ///
 /// The header displays:
-/// - Section titles (from level 1 headings), scaled down uniformly so that all
-///   of them fit into the same number of lines, and truncated with `…` if even
-///   the smallest size is not enough. Every title and tracker is aligned to the
-///   left of its own column, and neighbouring columns are separated by a
-///   gutter, so the header reads as one list from the left margin onwards.
+/// - Section titles (from level 1 headings), all set at `header-title-size`, so
+///   that the labels stay the same size from slide to slide. A title that does
+///   not fit its column wraps into at most `header-max-title-lines` lines, and
+///   only a title that overflows even those is truncated with `…`. Every title
+///   and tracker is aligned to the left of its own column, and neighbouring
+///   columns are separated by a gutter, so the header reads as one list from the
+///   left margin onwards. Only the section holding the current slide is
+///   highlighted; every other section is dimmed with `header-dim-color`,
+///   whether it has been passed or not.
 /// - Progress indicators showing one glyph per slide:
 ///   - `•` for completed slides
 ///   - `●` for the current slide
@@ -323,7 +347,9 @@
 
     let section-title = ""
     let dots = ()
-    let is-current-section = false
+    // Index of the heading that opened the section being collected, so that the
+    // section can be matched against the current slide once it is closed.
+    let section-start = 0
     let sections = ()
 
     for (i, slide) in all-slides.enumerate() {
@@ -334,15 +360,16 @@
           sections.push((
             title: section-title,
             dots: dots,
-            current: is-current-section,
+            // `i` is the heading that closes this section, so the section owns
+            // the slides in `section-start..i`. Only the one holding the current
+            // slide is highlighted: highlighting a section as soon as it starts
+            // would keep every section before it lit up as well.
+            current: section-start <= current-slide-idx and current-slide-idx < i,
           ))
         }
         section-title = utils.heading-title(slide.body)
+        section-start = i
         dots = ()
-        // A section is the current one as soon as it has started: the header is
-        // only drawn on slides, so the index of the current slide can never be
-        // the index of a section heading itself.
-        is-current-section = i <= current-slide-idx
         continue
       }
 
@@ -352,7 +379,8 @@
       sections.push((
         title: section-title,
         dots: dots,
-        current: is-current-section,
+        // The last section runs to the end of the deck.
+        current: section-start <= current-slide-idx,
       ))
     }
     if sections.len() == 0 { return }
@@ -369,19 +397,11 @@
     ) / num-sections
 
     let titles = sections.map(s => s.title)
-    let title-lines = 1
-    let title-size = fit-size(
-      titles, range(num-sections).map(_ => cell-width), title-lines,
-      header-title-size, header-min-title-size,
-    )
-    if title-size == none {
-      title-lines = header-max-title-lines
-      title-size = fit-size(
-        titles, range(num-sections).map(_ => cell-width), title-lines,
-        header-title-size, header-min-title-size,
-      )
-    }
-    if title-size == none { title-size = header-min-title-size }
+    let title-size = header-title-size
+    // The titles keep one size, so the shared title box is as tall as the
+    // tallest of them needs and no taller: a deck whose titles all fit on one
+    // line keeps a one-line header instead of reserving room for two.
+    let title-lines = title-rows(titles, title-size, cell-width, header-max-title-lines)
     let title-box-height = line-budget(title-size, title-lines)
 
     let headers = ()

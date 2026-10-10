@@ -6,7 +6,7 @@
 
 **Features:**
 - 🎨 **Comprehensive Theming:** Extensive theme system with preset themes and easy customization.
-- 🧭 **Navigation:** Header with bullet-point progress tracker and interactive table of contents (Beamer-inspired). The header always occupies a bounded amount of space, no matter how long your deck is: section titles are fitted into at most two lines, and trackers are capped at three rows of dots.
+- 🧭 **Navigation:** Header with bullet-point progress tracker and interactive table of contents (Beamer-inspired). The header always occupies a bounded amount of space, no matter how long your deck is: section titles are set at one fixed size and wrap into at most two lines, and trackers are capped at three rows of dots.
 - 🔢 **Smart Layout:** Automatic footer with 3-column layout (Authors, Title, Date/Page).
 - 🧱 **Rich Content Blocks:** 9 styled block types for definitions, warnings, remarks, hints, info, examples, quotes, success, and failure messages.
 - 🌈 **Theme Presets:** Multiple beautiful themes including light and dark variants.
@@ -135,9 +135,10 @@ Pepentation offers two different styles for the table of contents:
 
 The header is a navigation aid, not a content area, so it never grows past a fixed budget. This keeps your slide body in the same place on every page:
 
-- **Section titles** are typeset at the full header size and shrunk (down to `9pt`) until the title fits on at most two lines. Longer titles are truncated with an ellipsis, so a verbose section name never pushes the slide body down.
+- **Section titles** are typeset at a fixed `14pt`, the same on every slide, and are never shrunk to fit. A title wraps into at most two lines and is truncated with an ellipsis only when two lines are not enough, so a verbose section name never pushes the slide body down. A section whose real title is too long for its column can be given a shorter label with `metadata((header: "…"))` instead of being cut off.
 - **Progress trackers** show one dot per slide in the section, filled row by row up to three rows per section. A section that overflows those three rows is compacted: while at most a quarter of its slides are dropped, the shown dots are kept and a trailing `…` marks the remainder; beyond that, the slides are bucketed evenly, so each dot covers roughly the same number of slides. Pass `tracker: false` to `setup-presentation` to drop the dots and keep only the section titles; the titles and their column layout stay exactly as they are.
 - **Section titles are left-aligned**, one column per section, separated by a small gap, so the header reads as a single list from the left margin onwards.
+- **Only the current section is highlighted**, drawn at full contrast. Every other section is dimmed with `header-dim-color()`, including the ones you have already passed, so exactly one section reads as the current one wherever you are in the deck. Within the dimmed sections, the dots (`•` filled vs `◦` hollow) remain the cue for how far you have come.
 
 A section can also replace the text the header shows for it, which is useful when
 the real title is too long to fit the column:
