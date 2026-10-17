@@ -7,7 +7,7 @@
 ///
 /// # Usage
 /// ```typ
-/// #import "@preview/pepentation:0.3.0": *
+/// #import "@preview/pepentation:0.3.1": *
 ///
 /// #show: setup-presentation.with(
 ///   theme: themes.theme-azure-breeze
@@ -64,6 +64,7 @@
   toc-background: rgb("#003365").transparentize(95%),
   toc-text: rgb("#003365"),
   toc-stroke: rgb("#003365").lighten(50%),
+  card-background: rgb("#000000").transparentize(94%),
   blocks: (
     definition-color: gray,
     warning-color: red,
@@ -145,6 +146,7 @@
   toc-background: rgb("#0ea5e9").transparentize(95%),
   toc-text: rgb("#0ea5e9"),
   toc-stroke: rgb("#0ea5e9").lighten(50%),
+  card-background: rgb("#0c4a6e").transparentize(94%),
   blocks: (
     definition-color: rgb("#cbd5e1"),
     warning-color: rgb("#fca5a5"),
@@ -174,6 +176,7 @@
   toc-background: rgb("#0284c7").lighten(50%).transparentize(95%),
   toc-text: rgb("#0284c7").lighten(60%),
   toc-stroke: rgb("#0284c7").lighten(20%),
+  card-background: rgb("#e0f2fe").transparentize(94%),
   blocks: (
     definition-color: rgb("#334155"),
     warning-color: rgb("#991b1b"),
@@ -203,6 +206,7 @@
   toc-background: rgb("#dc2626").transparentize(95%),
   toc-text: rgb("#dc2626"),
   toc-stroke: rgb("#dc2626").lighten(50%),
+  card-background: rgb("#7f1d1d").transparentize(94%),
   blocks: (
     definition-color: rgb("#e5e7eb"),
     warning-color: rgb("#fca5a5"),
@@ -232,6 +236,7 @@
   toc-background: rgb("#b91c1c").lighten(50%).transparentize(95%),
   toc-text: rgb("#b91c1c").lighten(60%),
   toc-stroke: rgb("#b91c1c").lighten(20%),
+  card-background: rgb("#fee2e2").transparentize(94%),
   blocks: (
     definition-color: rgb("#374151"),
     warning-color: rgb("#991b1b"),
@@ -261,6 +266,7 @@
   toc-background: rgb("#16a34a").transparentize(95%),
   toc-text: rgb("#16a34a"),
   toc-stroke: rgb("#16a34a").lighten(50%),
+  card-background: rgb("#14532d").transparentize(94%),
   blocks: (
     definition-color: rgb("#d1d5db"),
     warning-color: rgb("#fca5a5"),
@@ -290,6 +296,7 @@
   toc-background: rgb("#15803d").lighten(50%).transparentize(95%),
   toc-text: rgb("#15803d").lighten(60%),
   toc-stroke: rgb("#15803d").lighten(20%),
+  card-background: rgb("#dcfce7").transparentize(94%),
   blocks: (
     definition-color: rgb("#1f2937"),
     warning-color: rgb("#991b1b"),
@@ -319,6 +326,7 @@
   toc-background: rgb("#003365").transparentize(95%),
   toc-text: rgb("#003365"),
   toc-stroke: rgb("#003365").lighten(50%),
+  card-background: rgb("#000000").transparentize(94%),
   blocks: (
     definition-color: gray,
     warning-color: red,
@@ -348,6 +356,7 @@
   toc-background: rgb("#00649F").lighten(50%).transparentize(95%),
   toc-text: rgb("#00649F").lighten(60%),
   toc-stroke: rgb("#00649F").lighten(20%),
+  card-background: rgb("#E6F2F8").transparentize(94%),
   blocks: (
     definition-color: rgb("#1e3a5f"),
     warning-color: rgb("#991b1b"),
@@ -377,6 +386,7 @@
   toc-background: rgb("#7c3aed").transparentize(95%),
   toc-text: rgb("#7c3aed"),
   toc-stroke: rgb("#7c3aed").lighten(50%),
+  card-background: rgb("#3b0764").transparentize(94%),
   blocks: (
     definition-color: rgb("#e5e7eb"),
     warning-color: rgb("#fca5a5"),
@@ -406,6 +416,7 @@
   toc-background: rgb("#6b21a8").lighten(50%).transparentize(95%),
   toc-text: rgb("#6b21a8").lighten(60%),
   toc-stroke: rgb("#6b21a8").lighten(20%),
+  card-background: rgb("#e9d5ff").transparentize(94%),
   blocks: (
     definition-color: rgb("#1f2937"),
     warning-color: rgb("#991b1b"),
@@ -435,6 +446,7 @@
   toc-background: rgb("#d97706").transparentize(95%),
   toc-text: rgb("#d97706"),
   toc-stroke: rgb("#d97706").lighten(50%),
+  card-background: rgb("#78350f").transparentize(94%),
   blocks: (
     definition-color: rgb("#f3f4f6"),
     warning-color: rgb("#fca5a5"),
@@ -464,6 +476,7 @@
   toc-background: rgb("#b45309").lighten(50%).transparentize(95%),
   toc-text: rgb("#b45309").lighten(60%),
   toc-stroke: rgb("#b45309").lighten(20%),
+  card-background: rgb("#fef3c7").transparentize(94%),
   blocks: (
     definition-color: rgb("#1f2937"),
     warning-color: rgb("#991b1b"),
@@ -493,6 +506,7 @@
   toc-background: rgb("#059669").transparentize(95%),
   toc-text: rgb("#059669"),
   toc-stroke: rgb("#059669").lighten(50%),
+  card-background: rgb("#064e3b").transparentize(94%),
   blocks: (
     definition-color: rgb("#e5e7eb"),
     warning-color: rgb("#fca5a5"),
@@ -522,6 +536,7 @@
   toc-background: rgb("#047857").lighten(50%).transparentize(95%),
   toc-text: rgb("#047857").lighten(60%),
   toc-stroke: rgb("#047857").lighten(20%),
+  card-background: rgb("#d1fae5").transparentize(94%),
   blocks: (
     definition-color: rgb("#1f2937"),
     warning-color: rgb("#991b1b"),

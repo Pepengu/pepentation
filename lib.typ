@@ -1,6 +1,7 @@
 #import "src/utils.typ"
 #import "src/layout.typ"
 #import "src/blocks.typ"
+#import "src/cards.typ"
 #import "src/themes.typ" as themes
 #import "src/toc.typ"
 
@@ -132,6 +133,169 @@
 /// ```
 #let failure = blocks.failure
 
+/// Creates a card: a tinted panel with an accent bar, a title and a body.
+///
+/// Cards are for laying out a slide in pieces rather than running text: a row of
+/// short facts, a comparison, a set of named steps. The panel is tinted with the
+/// theme's `card-background`, and an accent bar is drawn along one edge in the
+/// accent color.
+///
+/// # Example
+/// ```typ
+/// #card("Ownership", [
+///   Every value has exactly one owner. A second one is a *move*, not a copy.
+/// ])
+/// ```
+///
+/// A card with a numbered label, as used for a set of steps:
+///
+/// ```typ
+/// #card(
+///   "Borrowing",
+///   [many readers or one writer, but never both at once],
+///   num: "01",
+/// )
+/// ```
+///
+/// The accent bar can sit on any side, or be left out entirely:
+///
+/// ```typ
+/// #card("Formatted", [a bar on the top edge], edge: top)
+/// #card("Plain", [no bar at all], edge: none)
+/// ```
+///
+/// `accent` takes a color or a theme key, so a card can borrow the palette:
+///
+/// ```typ
+/// #card("Careful", [a warning-coloured bar], accent: "blocks.warning-color")
+/// ```
+///
+/// See also [`card-grid`](#card-grid), which lays cards out in a grid.
+///
+/// # Parameters
+/// - `title` (str, content or none): The card's title.
+/// - `body` (content or none): The card's body.
+/// - `num` (str, content or none): A label set before the title, e.g. `"01"`.
+/// - `accent` (color, string or none): The bar's color, given as a color or as
+///   a theme key. Defaults to the theme's `primary`.
+/// - `edge` (alignment or none, default: `left`): Which side the accent bar is
+///   drawn on — `left`, `right`, `top`, `bottom`, or `none` for no bar.
+/// - `fill` (color, string or none): The card's background, given as a color or
+///   as a theme key. Defaults to the theme's `card-background`.
+/// - `width` (relative, auto or length, default: `100%`): The card's width.
+///   `card-grid` sets this to the column it measured the card at; leave it alone
+///   otherwise.
+/// - `height` (auto or length): The card's height. `card-grid` sets this itself;
+///   leave it alone otherwise.
+///
+/// # Returns
+/// A styled box containing the card.
+#let card = cards.card
+
+/// Creates a grid in which every cell is drawn as a card.
+///
+/// `card-grid` is to `grid` what a card is to a plain box: the cells are laid
+/// out exactly where `grid` would place them — including through `grid.cell`'s
+/// `colspan`, `rowspan`, `x` and `y` — but each is drawn as a card, with the
+/// accent bar, the tinted background and the equal row heights that cards need.
+///
+/// A cell is written in one of four ways:
+///
+/// - a `(title, body)` pair, the common case;
+/// - a dictionary of the same options `card` takes, with the placement keywords
+///   of `grid.cell` (`colspan`, `rowspan`, `x`, `y`) added;
+/// - `none`, which leaves one slot empty the way a bare `none` does;
+/// - `grid`'s own elements (`grid.cell`, `grid.hline`, `grid.vline`,
+///   `grid.header`, `grid.footer`), which are passed through untouched.
+///
+/// # Example
+/// ```typ
+/// #card-grid(
+///   columns: 2,
+///   ("Ownership", [every value has exactly one owner]),
+///   ("Borrowing", [many readers, or one writer]),
+/// )
+/// ```
+///
+/// Set `numbered: true` to number the cards in reading order:
+///
+/// ```typ
+/// #card-grid(
+///   columns: 3,
+///   numbered: true,
+///   ("Ownership", [one owner per value]),
+///   ("Borrowing", [readers or a writer]),
+///   ("Lifetimes", [a reference cannot outlive its subject]),
+/// )
+/// ```
+///
+/// `edge` takes an array the way `grid`'s own `fill` and `align` do — cycled over
+/// the cards in reading order — so a row of cards can differ in where its bar
+/// sits:
+///
+/// ```typ
+/// #card-grid(
+///   columns: 4,
+///   edge: (left, top, top, right),
+///   ("cargo", [build, test, publish]),
+///   ("rustc", [the compiler itself]),
+///   ("clippy", [a linter that does not break the build]),
+///   ("rustfmt", [the formatter]),
+/// )
+/// ```
+///
+/// A dictionary cell can span columns or rows, or name its own coordinates.
+/// `none` leaves a slot empty, and `numbered` and a cycling `edge` count the
+/// cards only, so a hole costs neither a number nor a bar:
+///
+/// ```typ
+/// #card-grid(
+///   columns: 3,
+///   numbered: true,
+///   ("Ownership", [one owner per value]),
+///   (: title: [Widened], body: [spans two], colspan: 2),
+///   ("Left", [row two, first slot]),
+///   none,
+///   ("Right", [row two, third slot]),
+/// )
+/// ```
+///
+/// A cell that names no option of its own inherits the grid's `edge`, `accent`
+/// and `fill`, so a row of identical cards states them once. A [`card`](#card)
+/// given as a cell is only a body to `card-grid`, which draws one of its own
+/// cards around the drawn one — a card inside a grid carries its options on the
+/// cell itself.
+///
+/// Every card in a row is given the height of the tallest card in that row, so a
+/// row lines up along its bottom edge. A card spanning several rows is given the
+/// summed height of those rows, and the rows themselves grow to make that add up.
+///
+/// A passthrough cell — `grid.cell`, `grid.hline`, `grid.vline`, `grid.header`
+/// or `grid.footer` — keeps whatever size the caller drew it at: it is part of
+/// the layout but is not cardified, and it costs neither a number nor an `edge`
+/// slot.
+///
+/// # Parameters
+/// - `columns` (int or array, default: `2`): Column track sizes, as in `grid`.
+/// - `gutter` (length, default: `card-grid-gutter`): Gap between the columns.
+/// - `row-gutter` (length): Gap between the rows. Defaults to `gutter`.
+/// - `edge` (alignment, none or array): The side the accent bar is drawn on. An
+///   array is cycled over the cards in reading order.
+/// - `accent` (color, string or none): The bar's color, for cells that do not
+///   set their own.
+/// - `numbered` (boolean, default: `false`): Number the cards in reading order,
+///   starting at `01`.
+/// - `fill` (color, string or none): The card background, as a color or a
+///   theme key, for cells that do not set their own.
+/// - `..cells` (content, array or dictionary): The cells of the grid. A
+///   dictionary cell takes the options `card` does plus `colspan`, `rowspan`,
+///   `x` and `y`.
+///
+/// # Returns
+/// A grid whose cells are cards.
+
+#let card-grid = cards.card-grid
+
 /// Resolves a theme against the defaults and returns the complete theme.
 ///
 /// This is the same resolution `setup-presentation` performs, exposed as a plain
@@ -144,7 +308,7 @@
 ///
 /// # Example
 /// ```typ
-/// #import "@preview/pepentation:0.3.0": *
+/// #import "@preview/pepentation:0.3.1": *
 ///
 /// #let my-theme = resolve-theme(themes.theme-azure-breeze)
 ///
@@ -329,6 +493,27 @@
 /// The background color for inline code inside that block.
 #let block-code-background(block-type) = {
   blocks.block-code-background(block-type, theme-state.get())
+}
+
+/// Returns the inline-code background a card uses for its own code.
+///
+/// The counterpart of `block-code-background` for cards: a derived color rather
+/// than a stored token, computed from the theme's `card-background` and its
+/// `dark` flag. A card already draws its code with it, so reach for this only
+/// when styling code that should match a card from the outside.
+///
+/// Typst can only read state inside a `context` block, so this function must be
+/// called from one.
+///
+/// # Example
+/// ```typ
+/// #context rect(fill: card-code-background(), width: 2em)
+/// ```
+///
+/// # Returns
+/// The background color for inline code inside a card.
+#let card-code-background() = {
+  cards.card-code-background(theme-state.get())
 }
 
 /// Returns the dimmed color the navigation header draws inactive entries with.
