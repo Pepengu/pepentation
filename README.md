@@ -2,60 +2,46 @@
 
 *Simple slides for your university presentations*
 
-**Pepentation** is a Typst template designed for clean, academic presentations.
+Pepentation is a Typst template for clean, academic presentations.
 
-**Features:**
-- 🎨 **Comprehensive Theming:** Extensive theme system with preset themes and easy customization.
-- 🧭 **Navigation:** Header with bullet-point progress tracker and interactive table of contents (Beamer-inspired). The header always occupies a bounded amount of space, no matter how long your deck is: section titles are set at one fixed size and wrap into at most two lines, and trackers are capped at three rows of dots.
-- 🔢 **Smart Layout:** Automatic footer with 3-column layout (Authors, Title, Date/Page).
-- 🧱 **Rich Content Blocks:** 9 styled block types for definitions, warnings, remarks, hints, info, examples, quotes, success, and failure messages.
-- 🌈 **Theme Presets:** Multiple beautiful themes including light and dark variants.
+| Title Slide | Table of Contents | Section Slide |
+| - | - | - |
+| ![Title slide](screenshots/Thumbnail.png) | ![Table of contents](screenshots/ToC.png) | ![Section slide](screenshots/SectionSlide.png) |
 
-| Title Slide | Table of Contents | Section Slide | Main Slide |
-| - | - | - | - |
-| ![Title Slide](screenshots/Thumbnail.png) | ![Section Slide](screenshots/ToC.png) | ![Example-Slide](screenshots/SectionSlide.png) | ![Example-Full-Slide](./screenshots/MainSlide.png) |
+| Content Blocks | Cards |
+| - | - |
+| ![Content blocks](screenshots/ContentBlocks.png) | ![Cards](screenshots/Cards.png) |
+
+- Theming with presets and full color overrides.
+- Navigation header with a progress tracker and an interactive table of contents.
+- Automatic 3-column footer: authors, title, date/page.
+- Nine styled content blocks and grid-based cards.
 
 ## Setup
 
-### Using the Published Package
-
-Simply import the package in your `.typ` file:
+Import the published package:
 
 ```typst
-#import "@preview/pepentation:0.3.0": *
+#import "@preview/pepentation:0.3.1": *
 ```
 
-The package will be automatically downloaded on first use.
+For local development, place the repository in your Typst package directory at
+`{data-dir}/typst/packages/local/pepentation/0.3.1` and import it with
+`#import "@local/pepentation:0.3.1": *`. `{data-dir}` is `$XDG_DATA_HOME` (or
+`~/.local/share`) on Linux, `~/Library/Application Support` on macOS, and
+`%APPDATA%` on Windows.
 
-### Local Installation (Development)
-
-If you want to install the package locally or modify it:
-
-1.  **Clone or Download** this repository.
-2.  **Place it** in your local Typst package directory:
-    `{data-dir}/typst/packages/local/pepentation/0.3.0`
-
-    Where `{data-dir}` is:
-    - **Linux:** `$XDG_DATA_HOME` or `~/.local/share`
-    - **macOS:** `~/Library/Application Support`
-    - **Windows:** `%APPDATA%`
-3.  **Import it** in your `.typ` file:
-    ```typst
-    #import "@local/pepentation:0.3.0": *
-    ```
-    
 ## Quick Start
 
-Don't want to configure everything from scratch?
-
-Check the **`template/`** folder in this repository. It contains a fully configured `main.typ` file. You can copy this file to your project folder and start editing immediately.
+`template/main.typ` is a fully configured example deck. Copy it into your
+project and start editing.
 
 ## Usage
 
-Initialize the template at the top of your file using the `setup-presentation` rule:
+Configure the deck once at the top of the file:
 
 ```typst
-#import "@preview/pepentation:0.3.0": *
+#import "@preview/pepentation:0.3.1": *
 
 #show: setup-presentation.with(
   title-slide: (
@@ -70,416 +56,166 @@ Initialize the template at the top of your file using the `setup-presentation` r
     institute: "Short Inst.",
     authors: ("A. One", "A. Two"),
   ),
-  table-of-contents: "detailed", // Interactive: click to jump to section
+  table-of-contents: "detailed",
   header: true,
-  locale: "EN"
+  locale: "EN",
 )
 
-// Your content goes here...
+// Your content here...
 ```
 
-### Structure
-Use standard markdown-like headings to structure your slides:
+### Slide structure
 
-- **`= Section`** (Level 1): Creates a dedicated **Section Title Slide**.
-- **`== Slide Title`** (Level 2): Creates a new **Main Slide**.
-- **`== `** (Empty Level 2): Creates a new slide *without* a title (excluded from ToC).
-- **`=== Subsection`** (Level 3): Creates a new slide with a title, but *excluded* from the Table of Contents.
+Structure the deck with headings:
+
+- `= Section` — a dedicated section title slide.
+- `== Slide Title` — a new slide.
+- `== ` (empty) — a slide without a title.
+- `=== Subsection` — a titled slide excluded from the table of contents.
 
 ```typst
 = Introduction
 
 == Motivation
-This is the first slide of the introduction.
+First slide of the introduction.
 
-== 
-This slide has no title.
+==
+A slide without a title.
 
 === Detail View
-This slide has a title, but won't appear in the outline.
+Titled, but not in the outline.
 ```
 
-A section heading can also carry `metadata`, which never shows up as text:
-`metadata("…")` sets the subtitle of the section slide, and
-`metadata((header: "…"))` additionally sets a shorter label for the header
-(see [Header Behavior](#header-behavior)). The `header`, `subtitle` and
-`section-slide` keys are read from such a dictionary; any other key is ignored.
-The section slide and the table of contents use the full title, falling back to
-the header label for a section that has no visible title.
+A heading can carry metadata that never shows as text: `metadata("subtitle")`
+sets the section subtitle, and `metadata((header: "Label", subtitle: "Subtitle"))`
+also sets a shorter header label. A section can appear in the header and ToC
+without its own slide with `section-slide: false`. For the programmatic form,
+use `#section-slide(title: "Title", subtitle: "Subtitle")`.
 
-```typst
-= Cargo и компилятор #metadata((header: "Cargo", subtitle: "17 минут"))
-```
+### Table of contents
 
-A section that should be part of the header and the table of contents without
-taking a slide of its own opts out with `section-slide: false`. Leaving the title
-out of the heading keeps the visible title empty, so the header label is all the
-reader sees:
-
-```typst
-= #metadata((header: "Владение", section-slide: false))
-== Слайды раздела
-```
-
-## Table of Contents Styles
-
-Pepentation offers two different styles for the table of contents:
-
-- **`"detailed"`** (default): A compact 3-column layout that includes both section titles and subsections. This style displays level 1 headings with slide numbers and includes level 2 subheadings in a multi-column format for efficient space usage.
-
-- **`"simple"`**: A clean 2-column grid layout displaying only section titles (level 1 headings) in styled boxes. This provides a simpler, more spacious overview of your presentation structure.
-
-- **`"none"`**: Disables the table of contents entirely.
-
-## Header Behavior
-
-The header is a navigation aid, not a content area, so it never grows past a fixed budget. This keeps your slide body in the same place on every page:
-
-- **Section titles** are typeset at a fixed `14pt`, the same on every slide, and are never shrunk to fit. A title wraps into at most two lines and is truncated with an ellipsis only when two lines are not enough, so a verbose section name never pushes the slide body down. A section whose real title is too long for its column can be given a shorter label with `metadata((header: "…"))` instead of being cut off.
-- **Progress trackers** show one dot per slide in the section, filled row by row up to three rows per section. A section that overflows those three rows is compacted: while at most a quarter of its slides are dropped, the shown dots are kept and a trailing `…` marks the remainder; beyond that, the slides are bucketed evenly, so each dot covers roughly the same number of slides. Pass `tracker: false` to `setup-presentation` to drop the dots and keep only the section titles; the titles and their column layout stay exactly as they are.
-- **Section titles are left-aligned**, one column per section, separated by a small gap, so the header reads as a single list from the left margin onwards.
-- **Only the current section is highlighted**, drawn at full contrast. Every other section is dimmed with `header-dim-color()`, including the ones you have already passed, so exactly one section reads as the current one wherever you are in the deck. Within the dimmed sections, the dots (`•` filled vs `◦` hollow) remain the cue for how far you have come.
-
-A section can also replace the text the header shows for it, which is useful when
-the real title is too long to fit the column:
-
-```typst
-= Владение и ссылки #metadata((header: "Владение"))
-```
-
-## Footer Behavior
-
-The footer is a band of three blocks of unequal width, and it never cuts
-information. Every label it is given is typeset in full: if the text does not
-fit, the band grows instead of clipping, and if even a grown band is not enough
-the build fails rather than silently dropping text.
-
-```
-+---------------------------------------------------------------------------+
-| Плотников                 |    Что такое Rust     |  СПбГУ  September 2026  3/12 |
-+---------------------------------------------------------------------------+
-  40% of the page width      title, 9pt            institute, date and page, 7.5pt
-  names left, institute right
-```
-
-- **The left block is the widest.** It carries two labels instead of one, so it
-  takes `40%` of the page width; the title block takes `35%` and the date and
-  number block `25%`.
-- **Names and institute share the left block.** The authors sit at its left edge
-  and the institute is flush right, each in a column measured to its own text, so
-  neither can squeeze the other out. Both may use two rows: a spelled out
-  institute that is wider than the block wraps beside the names, ragged left,
-  instead of dropping below them.
-- **Two size tiers.** The names and the title are set at `text-size` (`9pt`), the
-  institute, the date and the page number at `secondary-size` (`7.5pt`), so the
-  band does not read as one undifferentiated strip.
-- **Text shrinks before it wraps.** Both tiers shrink in half-point steps down to
-  `min-text-size` (`7pt`) while their labels fit, and only then may a label wrap,
-  so a slightly too long title still gets a single tidy line.
-- **The band grows with the rows it needs.** One row is `line-height` (`13pt`)
-  plus `2pt` of padding above and below, so a single-row footer is a `17pt` band
-  and a two-row footer `30pt`.
-- **The page reserves the worst case.** Typst cannot measure text when it
-  computes a page margin, so the bottom margin always reserves room for
-  `max-lines` (`2`) rows. Every slide therefore keeps its content above the
-  footer, whether this particular slide needs one row or two; on slides that use
-  fewer rows the unused reservation simply shows as page background.
-- **Overflowing `max-lines` is an error, not a truncation.** Compilation stops
-  with a message naming the authors, title and date that did not fit and the
-  three knobs to turn.
-
-All of it is configurable per deck:
-
-```typst
-footer: (
-  enable: true,
-  text-size: 10pt,
-  secondary-size: 8pt,
-  min-text-size: 7pt,
-  line-height: 14pt,
-  max-lines: 3,
-)
-```
-
-Decks whose footer always fits on one row can halve the reservation and get the
-body height back with `max-lines: 1`; each row costs `line-height` of slide
-height on every page.
+- `"detailed"` (default): section titles and their subsections.
+- `"simple"`: only section titles, in styled boxes.
+- `"none"`: no table of contents.
 
 ## Content Blocks
 
-The template provides 9 styled blocks for highlighting specific content:
+Nine styled blocks highlight common kinds of content:
 
-- `#definition[content]` (Gray) - Definitions, theorems, important concepts
-- `#warning[content]` (Red) - Warnings, cautions, important notices
-- `#remark[content]` (Orange) - Remarks, notes, additional observations
-- `#hint[content]` (Green) - Hints, tips, helpful suggestions
-- `#info[content]` (Blue) - Informational content, facts, details
-- `#example[content]` (Purple) - Examples, demonstrations, sample code
-- `#quote[content]` (Neutral Gray) - Quotations, citations, referenced text
-- `#success[content]` (Green) - Success messages, achievements, positive results
-- `#failure[content]` (Red) - Failure messages, errors, issues
+- `#definition[..]` (gray) — definitions, theorems
+- `#warning[..]` (red) — warnings, cautions
+- `#remark[..]` (orange) — remarks, notes
+- `#hint[..]` (green) — hints, tips
+- `#info[..]` (blue) — facts, details
+- `#example[..]` (purple) — examples, demonstrations
+- `#quote[..]` (neutral gray) — quotations, citations
+- `#success[..]` (green) — achievements, positive results
+- `#failure[..]` (red) — errors, issues
 
-**Example:**
-````typst
-#definition[
-  *Euclid's Algorithm*
-  An efficient method for computing the GCD.
-]
+## Cards
 
-#info[
-  *Information – Time Complexity*
-  The algorithm runs in `O(n log n)` time.
-]
-
-#example[
-  *Example – Usage*
-  ```python
-  result = gcd(48, 18)
-  # Returns: 6
-  ```
-]
-
-#success[
-  *Success – Implementation Complete*
-  All test cases pass!
-]
-````
-
-## Theming System
-
-Pepentation features a comprehensive theming system that allows you to customize colors for all elements, including blocks and inline code.
-
-### Using Theme Presets
-
-Import the themes module and use a preset theme:
+A card is a small panel with an accent bar on one edge, for laying a slide out
+in pieces. `#card(title, body)` draws one; `#card-grid(..)` lays cells out the
+way `#grid` does, drawing each as a card and giving every card in a row the
+height of the tallest. Cards also support numbering, per-cell options,
+`colspan`/`rowspan`, `x`/`y` placement and `grid` passthrough — see
+`template/main.typ` and the `#card` / `#card-grid` docstrings for the full set.
 
 ```typst
-#import "@preview/pepentation:0.3.0": *
-
-#show: setup-presentation.with(
-  theme: themes.theme-azure-breeze,
-  // ... other options
+#card-grid(
+  columns: 3,
+  numbered: true,
+  ("Ownership", [every value has exactly one owner]),
+  ("Borrowing", [many readers, or one writer]),
+  ("Lifetimes", [a reference cannot outlive its subject]),
 )
 ```
 
-### Available Theme Presets
+## Themes
 
-- **`theme-azure-breeze`** / **`theme-azure-breeze-dark`** - Light blue theme with fresh, airy feel
-- **`theme-crimson-dawn`** / **`theme-crimson-dawn-dark`** - Red-based theme with warm, energetic tones
-- **`theme-forest-canopy`** / **`theme-forest-canopy-dark`** - Green-based theme with natural, calming tones
-- **`theme-deep-ocean`** / **`theme-deep-ocean-dark`** - Blue-based theme (enhanced default)
-- **`theme-twilight-violet`** / **`theme-twilight-violet-dark`** - Purple-based theme with elegant, mysterious tones
-- **`theme-golden-hour`** / **`theme-golden-hour-dark`** - Warm, sunset-inspired theme with golden and amber tones
-- **`theme-emerald-glow`** / **`theme-emerald-glow-dark`** - Vibrant green theme with emerald accents
-
-### Customizing Themes
-
-You can easily customize any theme by merging it with your own values:
+Pepentation resolves a theme dictionary over its defaults. Presets (each with a
+`-dark` variant): `theme-azure-breeze`, `theme-crimson-dawn`,
+`theme-forest-canopy`, `theme-deep-ocean`, `theme-twilight-violet`,
+`theme-golden-hour`, `theme-emerald-glow`. Customize by merging over a preset:
 
 ```typst
-#import "@preview/pepentation:0.3.0": *
-
 #show: setup-presentation.with(
   theme: (
     ..themes.theme-azure-breeze,
-    primary: rgb("#FF0000"),  // Override primary color
-    blocks: (
-      ..themes.theme-azure-breeze.blocks,
-      definition-color: rgb("#888888"),  // Override block color
-    ),
+    primary: rgb("#FF0000"),
   ),
 )
 ```
 
-### Creating Custom Themes
+A theme has the keys `primary`, `secondary`, `background`, `main-text`,
+`sub-text`, `sub-text-dimmed`, `code-background`, `code-text`, `card-background`,
+`section-subtitle-size`, `section-subtitle-position`, and a `blocks` dictionary
+with `definition-color`, `warning-color`, `remark-color`, `hint-color`,
+`info-color`, `example-color`, `quote-color`, `success-color`,
+`failure-color`.
 
-You can create your own theme by defining a dictionary with all theme properties:
-
-```typst
-#import "@preview/pepentation:0.3.0": *
-
-#let my-custom-theme = (
-  primary: rgb("#003365"),
-  secondary: rgb("#00649F"),
-  background: rgb("#FFFFFF"),
-  main-text: rgb("#000000"),
-  sub-text: rgb("#FFFFFF"),
-  sub-text-dimmed: rgb("#FFFFFF"),
-  code-background: luma(240),
-  code-text: none,
-  blocks: (
-    definition-color: gray,
-    warning-color: red,
-    remark-color: orange,
-    hint-color: green,
-    info-color: blue,
-    example-color: purple,
-    quote-color: luma(200),
-    success-color: rgb("#22c55e"),
-    failure-color: rgb("#ef4444"),
-  ),
-)
-
-#show: setup-presentation.with(
-  theme: my-custom-theme,
-)
-```
-
-### Reading Theme Colors
-
-To color your own elements to match the presentation, read the colors off the
-*resolved* theme — your overrides merged over the defaults.
-
-#### Option 1: Bind the theme (recommended)
-
-`resolve-theme` returns the complete theme as plain values, so every color is
-usable anywhere, including places that expect a color rather than content. No
-`context` needed.
+To color your own content, resolve the theme once and read plain values from it:
 
 ```typst
-#import "@preview/pepentation:0.3.0": *
-
 #let my-theme = resolve-theme(themes.theme-azure-breeze)
+#show: setup-presentation.with(theme: my-theme)
 
-#show: setup-presentation.with(
-  theme: my-theme,
-)
-
-#let accent = my-theme.primary
-
-#rect(fill: accent, width: 2em)
-
-#text(fill: my-theme.blocks.info-color)[Matches the info block]
+#rect(fill: my-theme.primary, width: 2em)
 ```
-
-Works with any partial dictionary too:
-
-```typst
-#let my-theme = resolve-theme((
-  ..themes.theme-azure-breeze,
-  primary: rgb("#FF0000"),
-))
-```
-
-#### Option 2: Read the live theme
-
-When the theme is chosen somewhere else, read the one the presentation actually
-resolved to. Typst can only read state inside a `context` block, so these calls
-must be made from one.
-
-```typst
-#context rect(fill: theme-color("primary"), width: 2em)
-
-#context {
-  let t = active-theme()
-  rect(fill: t.primary)
-  rect(fill: t.secondary)
-}
-```
-
-`with-theme` hands you the theme and supplies the `context`, which is handy when
-you need several colors at once:
-
-```typst
-#with-theme(t => [
-  #rect(fill: t.primary, width: 2em)
-  #rect(fill: t.blocks.info-color, width: 2em)
-])
-```
-
-#### Option 3: One-liners
-
-These work in content position and supply the `context` themselves:
-
-```typst
-#theme-text("primary")[Section highlight]
-
-#theme-box("primary", inset: 0.6em)[Callout]
-#theme-box("blocks.info-color")[A block-styled note]
-```
-
-#### Available Functions
 
 | Function | Description |
 | :--- | :--- |
-| **`resolve-theme(theme)`** | Returns the complete resolved theme as plain values. No `context` needed. |
-| `theme-state` | The live theme state. Read it inside a `context` block. |
-| `active-theme()` | Returns the resolved theme. Requires `context`. |
-| `theme-color(key, fallback: none)` | Returns one color by dotted key path. Requires `context`. |
-| `theme-text(key, .., body)` | Text in a theme color. |
-| `theme-box(key, .., body)` | Box filled with a theme color. |
-| `with-theme(body)` | Calls a function with the theme, supplying the `context`. |
-| `block-code-background(block-type)` | The derived inline-code background a block uses. Requires `context`. |
-| `header-dim-color()` | The derived dimmed color of inactive header entries. Requires `context`. |
+| `resolve-theme(theme)` | The full theme as plain values; no `context` needed. |
+| `active-theme()` | The resolved theme; requires `context`. |
+| `theme-color(key, fallback: none)` | One color by dotted key; requires `context`. |
+| `theme-text(key)[..]` | Text in a theme color. |
+| `theme-box(key)[..]` | Box filled with a theme color. |
+| `with-theme(t => ..)` | Runs a function with the theme, supplying `context`. |
+| `block-code-background(type)` | Inline-code background a block uses; `context`. |
+| `card-code-background()` | Inline-code background a card uses; `context`. |
+| `header-dim-color()` | Dimmed color of inactive header entries; `context`. |
 
-`theme-color` accepts either a top-level token or a dotted path, and names the
-valid keys if you misspell one:
+## Header and Footer
 
-```typst
-#context rect(fill: theme-color("primary"), width: 2em)
-#context rect(fill: theme-color("sub-text-dimmed"), width: 2em)
-#context rect(fill: theme-color("blocks.warning-color"), width: 2em)
-```
+The header is a fixed-height navigation aid: one left-aligned column per
+section, the current section highlighted and the rest dimmed, with dots tracking
+position within a section. Titles are typeset at a fixed size, wrap to at most
+two lines and are truncated after that; shorten one with a header label via
+`metadata((header: ".."))`. Disable the header with `header: false`, or just the
+dots with `tracker: false`.
 
-```typst
-#context theme-color("prmary")
-// error: assertion failed: unknown theme key `prmary` in `prmary`; valid keys here: ...
-```
-
-Two colors are worth calling out:
-
-- **`code-text`** is `none` by default, meaning "inherit the surrounding text
-  color". Pass `fallback:` to pick a concrete color instead:
-  ```typst
-  #context text(fill: theme-color("code-text", fallback: theme-color("main-text")))[...]
-  ```
-- **`dark`** is a boolean, not a color, and so are `section-subtitle-size` and
-  `section-subtitle-position`. Reading those through `theme-color` reports that
-  rather than failing obscurely; read them off the dictionary instead.
+The footer is a band of three blocks — authors and institute (left, widest),
+title (center), date and page (right). It shrinks text before wrapping and grows
+to fit rather than clipping; if it cannot fit within `max-lines`, the build fails
+instead of dropping information.
 
 ## Configuration Options
 
-These are the parameters available in the `setup-presentation` function:
-
 | Keyword | Description | Default |
 | :--- | :--- | :--- |
-| **`title-slide`** | Dictionary configuration for the title slide | `(enable: false)` |
-| `title-slide.enable` | Whether to show title slide | `false` |
-| `title-slide.title` | Full title displayed on title page | `none` |
-| `title-slide.authors` | Array of author names | `()` |
+| `title-slide` | Title-slide dictionary | `(enable: false)` |
+| `title-slide.enable` | Show the title slide | `false` |
+| `title-slide.title` | Full title | `none` |
+| `title-slide.authors` | Author names | `()` |
 | `title-slide.institute` | Institute name | `none` |
-| **`footer`** | Dictionary configuration for the footer | `(enable: false)` |
-| `footer.enable` | Whether to show footer | `false` |
-| `footer.title` | Short title displayed in center of footer | `none` |
-| `footer.authors` | Array of short author names (left side) | `()` |
-| `footer.institute` | Short institute name (left side) | `none` |
-| `footer.date` | Date displayed (right side) | `Today` |
-| `footer.text-size` | Font size of the names and the title | `9pt` |
-| `footer.secondary-size` | Font size of the institute, date and page number | `7.5pt` |
-| `footer.min-text-size` | Smallest size the text is shrunk to before it wraps | `7pt` |
+| `footer` | Footer dictionary | `(enable: false)` |
+| `footer.enable` | Show the footer | `false` |
+| `footer.title` | Short title (center) | `none` |
+| `footer.authors` | Short author names (left) | `()` |
+| `footer.institute` | Short institute (left) | `none` |
+| `footer.date` | Date (right) | `Today` |
+| `footer.text-size` | Font size of the names and title | `9pt` |
+| `footer.secondary-size` | Font size of institute, date, page | `7.5pt` |
+| `footer.min-text-size` | Smallest size before text may wrap | `7pt` |
 | `footer.line-height` | Height of one footer row | `13pt` |
-| `footer.max-lines` | Rows the footer may use before the build fails (and the room reserved for it) | `2` |
-| **`theme`** | Dictionary for colors | *(See Theme System above)* |
-| `theme.primary` | Primary brand color (Header/Footer/Title) | `rgb("#003365")` |
-| `theme.secondary` | Secondary accents | `rgb("#00649F")` |
-| `theme.background` | Slide background color | `rgb("#FFFFFF")` |
-| `theme.main-text` | Body text color | `rgb("#000000")` |
-| `theme.sub-text` | Text color on dark backgrounds (headers) | `rgb("#FFFFFF")` |
-| `theme.sub-text-dimmed` | Dimmed text color | `rgb("#FFFFFF")` |
-| `theme.code-background` | Background color for inline code | `luma(240)` |
-| `theme.code-text` | Text color for inline code (optional) | `none` |
-| `theme.blocks` | Dictionary of block colors | *(See default-theme)* |
-| `theme.blocks.definition-color` | Color for definition blocks | `gray` |
-| `theme.blocks.warning-color` | Color for warning blocks | `red` |
-| `theme.blocks.remark-color` | Color for remark blocks | `orange` |
-| `theme.blocks.hint-color` | Color for hint blocks | `green` |
-| `theme.blocks.info-color` | Color for info blocks | `blue` |
-| `theme.blocks.example-color` | Color for example blocks | `purple` |
-| `theme.blocks.quote-color` | Color for quote blocks | `luma(200)` |
-| `theme.blocks.success-color` | Color for success blocks | `rgb("#22c55e")` |
-| `theme.blocks.failure-color` | Color for failure blocks | `rgb("#ef4444")` |
-| **`table-of-contents`** | Style for the table of contents (`"none"`, `"detailed"`, `"simple"`) | `"detailed"` |
-| **`header`** | Show the navigation header | `true` |
-| **`tracker`** | Show the slide progress dots in the header | `true` |
-| **`locale`** | Language ("EN" or "RU") | `"EN"` |
-| **`height`** | Slide height (aspect ratio fixed at 16:10) | `12cm` |
+| `footer.max-lines` | Rows allowed before the build fails (also reserved) | `2` |
+| `theme` | Color dictionary (see Themes) | defaults |
+| `table-of-contents` | `"none"`, `"detailed"`, `"simple"` | `"detailed"` |
+| `header` | Show the navigation header | `true` |
+| `tracker` | Show progress dots in the header | `true` |
+| `locale` | Language, `"EN"` or `"RU"` | `"EN"` |
+| `height` | Slide height (aspect ratio fixed at 16:10) | `12cm` |
+
+## License
+
+MIT — see [LICENSE](LICENSE).
