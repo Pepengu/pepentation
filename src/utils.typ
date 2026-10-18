@@ -20,6 +20,22 @@
   return new-dict
 }
 
+/// Joins `items` with `separator`, returning `""` for an empty array.
+///
+/// `array.join` gained its `default` parameter only in Typst 0.14, and joining
+/// an empty array without it yields `none`, which leaks into callers that
+/// expect text. This stays within the compiler version the package declares.
+///
+/// # Parameters
+/// - `items` (array): The items to join.
+/// - `separator` (str): The text placed between the items.
+///
+/// # Returns
+/// The joined string, or `""` if `items` is empty.
+#let join-or-empty(items, separator) = {
+  if items.len() == 0 { "" } else { items.join(separator) }
+}
+
 /// Returns the plain text of `value`.
 ///
 /// Strings are returned as-is and numbers are stringified. Containers
@@ -45,7 +61,7 @@
     }
     // An empty array joins to `none` instead of an empty string, which would
     // leak a `none` into every caller that expects text.
-    return parts.join("", default: "")
+    return join-or-empty(parts, "")
   }
   if value-type != content { return "" }
   if value.has("text") { return value.at("text") }

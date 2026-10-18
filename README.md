@@ -22,12 +22,12 @@ Pepentation is a Typst template for clean, academic presentations.
 Import the published package:
 
 ```typst
-#import "@preview/pepentation:0.3.1": *
+#import "@preview/pepentation:0.4.0": *
 ```
 
 For local development, place the repository in your Typst package directory at
-`{data-dir}/typst/packages/local/pepentation/0.3.1` and import it with
-`#import "@local/pepentation:0.3.1": *`. `{data-dir}` is `$XDG_DATA_HOME` (or
+`{data-dir}/typst/packages/local/pepentation/0.4.0` and import it with
+`#import "@local/pepentation:0.4.0": *`. `{data-dir}` is `$XDG_DATA_HOME` (or
 `~/.local/share`) on Linux, `~/Library/Application Support` on macOS, and
 `%APPDATA%` on Windows.
 
@@ -41,7 +41,7 @@ project and start editing.
 Configure the deck once at the top of the file:
 
 ```typst
-#import "@preview/pepentation:0.3.1": *
+#import "@preview/pepentation:0.4.0": *
 
 #show: setup-presentation.with(
   title-slide: (

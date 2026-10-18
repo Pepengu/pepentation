@@ -1,4 +1,4 @@
-#import "@preview/pepentation:0.3.1": *
+#import "@preview/pepentation:0.4.0": *
 
 #show: setup-presentation.with(
   title-slide: (

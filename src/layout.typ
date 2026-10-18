@@ -270,14 +270,14 @@
   let high = clusters.len()
   while low < high {
     let mid = calc.ceil((low + high) / 2)
-    let candidate = clusters.slice(0, mid).join("", default: "") + "…"
+    let candidate = utils.join-or-empty(clusters.slice(0, mid), "") + "…"
     if title-fits(candidate, size, max-width, max-lines) {
       low = mid
     } else {
       high = mid - 1
     }
   }
-  clusters.slice(0, low).join("", default: "") + "…"
+  utils.join-or-empty(clusters.slice(0, low), "") + "…"
 }
 
 /// Returns the dimmed color the navigation header draws non-current sections in.
@@ -575,7 +575,7 @@
   let line-height = footer.at("line-height", default: footer-line-height)
   let padding = footer-cell-padding
 
-  let names = footer.authors.join(", ", default: "")
+  let names = utils.join-or-empty(footer.authors, ", ")
   let institute = if footer.institute == none { "" } else { utils.plain-text(footer.institute) }
   let title = utils.plain-text(footer.title)
   let date = if footer.date == none { "" } else { utils.plain-text(footer.date) }

@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        typst-version: ["0.13.0", "0.14.2"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: ${{ matrix.typst-version }}
+
+      - name: Compile the template against a staged package
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('typst.toml','rb'))['package']['version'])")
+          mkdir -p "/tmp/packages/preview/pepentation/$version"
+          cp -r typst.toml lib.typ src "/tmp/packages/preview/pepentation/$version/"
+          typst compile --package-path /tmp/packages template/main.typ /tmp/main.pdf
+
+      - name: Compile the test decks
+        run: |
+          typst compile --root . tests/smoke.typ /tmp/smoke.pdf
+          typst compile --root . tests/styles.typ /tmp/styles.pdf

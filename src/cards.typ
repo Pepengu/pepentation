@@ -462,9 +462,13 @@
       spots.push((row: cursor.at(0), col: 0, colspan: columns, rowspan: 1))
       cursor = (cursor.at(0) + 1, 0)
     } else if piece.kind == "skip" {
-      occupied = mark(occupied, cursor.at(0), cursor.at(1), 1, 1)
-      spots.push((row: cursor.at(0), col: cursor.at(1), colspan: 1, rowspan: 1))
-      cursor = advance(cursor.at(0), cursor.at(1), 1)
+      // A skip takes the next free slot, not the flow cursor's: a cell placed
+      // with explicit coordinates does not move the cursor, so the cursor can
+      // sit on a taken slot and a raw placement would collide with it.
+      let (row, col) = scan(occupied, cursor.at(0), cursor.at(1), 1, 1)
+      occupied = mark(occupied, row, col, 1, 1)
+      spots.push((row: row, col: col, colspan: 1, rowspan: 1))
+      cursor = advance(row, col, 1)
     } else {
       let e = extent-of(piece)
       for owner in ("x", "y") {
