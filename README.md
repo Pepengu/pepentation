@@ -6,7 +6,7 @@ Pepentation is a Typst template for clean, academic presentations.
 
 | Title Slide | Table of Contents | Section Slide |
 | - | - | - |
-| ![Title slide](screenshots/Thumbnail.png) | ![Table of contents](screenshots/ToC.png) | ![Section slide](screenshots/SectionSlide.png) |
+| ![Title slide](screenshots/TitleSlide.png) | ![Table of contents](screenshots/ToC.png) | ![Section slide](screenshots/SectionSlide.png) |
 
 | Content Blocks | Cards |
 | - | - |

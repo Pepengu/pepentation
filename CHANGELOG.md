@@ -5,15 +5,6 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-
-- Header links: section names jump to the first slide of their section, and
-  progress dots jump to the slide they mark. The collapsed glyphs of an
-  overlong tracker (a trailing ellipsis or a run marker) are not clickable.
-  Header links stay plain even when the document styles links.
-
 ## [0.4.0] - 2026-10-18
 
 ### Added
@@ -29,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The theme dictionaries now expose every color the template uses, including
   `dark`, `toc-background`, `toc-text`, `toc-stroke` and `card-background`.
 - `tracker: false` disables the header progress dots while keeping the header.
+- Header links: section names jump to the first slide of their section, and
+  progress dots jump to the slide they mark. The collapsed glyphs of an
+  overlong tracker (a trailing ellipsis or a run marker) are not clickable.
+  Header links stay plain even when the document styles links.
 
 ### Changed
 
@@ -107,8 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   interactive table of contents, three-column footer and nine styled content
   blocks.
 
-[Unreleased]: https://github.com/Pepengu/pepentation/compare/v0.4.0...HEAD
-[0.4.0]: https://github.com/Pepengu/pepentation/releases/tag/0.4.0
+[0.4.0]: https://github.com/Pepengu/pepentation/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Pepengu/pepentation/releases/tag/0.3.0
 [0.2.0]: https://github.com/Pepengu/pepentation/releases/tag/0.2.0
 [0.1.0]: https://github.com/Pepengu/pepentation/releases/tag/0.1.0

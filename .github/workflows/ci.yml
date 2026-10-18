@@ -22,8 +22,15 @@ jobs:
         run: |
           version=$(python3 -c "import tomllib; print(tomllib.load(open('typst.toml','rb'))['package']['version'])")
           mkdir -p "/tmp/packages/preview/pepentation/$version"
-          cp -r typst.toml lib.typ src "/tmp/packages/preview/pepentation/$version/"
+          cp -r typst.toml lib.typ src template screenshots "/tmp/packages/preview/pepentation/$version/"
           typst compile --package-path /tmp/packages template/main.typ /tmp/main.pdf
+
+      - name: Init and compile the template from the package
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('typst.toml','rb'))['package']['version'])")
+          rm -rf /tmp/init-test
+          typst init --package-path /tmp/packages "@preview/pepentation:$version" /tmp/init-test
+          typst compile --package-path /tmp/packages /tmp/init-test/main.typ /tmp/init-test/main.pdf
 
       - name: Compile the test decks
         run: |
