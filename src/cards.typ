@@ -32,10 +32,10 @@
 
 /// Asserts that `edge` is a side a card can draw, and returns it.
 ///
-/// # Parameters
+/// = Parameters
 /// - `edge` (any): The value to check.
 ///
-/// # Returns
+/// = Returns
 /// `edge` unchanged.
 #let check-card-edge(edge) = {
   assert(
@@ -49,11 +49,11 @@
 
 /// Returns the stroke dictionary that draws a card's accent bar on `edge`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `edge` (alignment or none): The side to draw the bar on.
 /// - `color` (color): The color of the bar.
 ///
-/// # Returns
+/// = Returns
 /// A stroke dictionary, or `none`.
 #let card-stroke(edge, color) = {
   let bar = card-edge-width + color
@@ -68,11 +68,11 @@
 ///
 /// Accepts a color, a theme key, or `none` for the theme's `primary`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme` (dictionary): A resolved theme.
 /// - `accent` (color, string or none): The requested accent.
 ///
-/// # Returns
+/// = Returns
 /// The accent color.
 #let card-accent(theme, accent) = {
   if type(accent) == color {
@@ -89,11 +89,11 @@
 /// Lightens on a dark theme and darkens on a light one, so the accent stays
 /// legible against the card's background.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme` (dictionary): A resolved theme.
 /// - `accent` (color): The accent as drawn for the bar.
 ///
-/// # Returns
+/// = Returns
 /// The accent adjusted for legible text.
 #let card-accent-text(theme, accent) = {
   if theme.dark { accent.lighten(25%) } else { accent.darken(25%) }
@@ -104,11 +104,11 @@
 /// Accepts a color, a theme key, or `none` for the theme's `card-background`.
 /// Any other value is returned untouched.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme` (dictionary): A resolved theme.
 /// - `fill` (color, string or none): The requested background.
 ///
-/// # Returns
+/// = Returns
 /// The background to draw the card with.
 #let card-fill(theme, fill) = {
   if fill == none {
@@ -125,10 +125,10 @@
 /// Derived from the card's background so the code stays visible on a tinted
 /// panel.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme` (dictionary): A resolved theme.
 ///
-/// # Returns
+/// = Returns
 /// The background color for inline code inside a card.
 #let card-code-background(theme) = {
   _block-code-background(theme.card-background, theme.dark)
@@ -136,7 +136,7 @@
 
 /// Builds the content of a card: an optional `num` label, a title and a body.
 ///
-/// # Parameters
+/// = Parameters
 /// - `title` (str, content or none): The card's title.
 /// - `body` (content or none): The card's body.
 /// - `num` (str, content or none): A label set before the title.
@@ -145,7 +145,7 @@
 /// - `code-background` (color or none): The chip behind inline code, or `none`
 ///   for the theme's own `code-background`.
 ///
-/// # Returns
+/// = Returns
 /// The styled content of a card.
 #let card-content(
   title,
@@ -192,7 +192,7 @@
 
 /// Draws one card.
 ///
-/// # Parameters
+/// = Parameters
 /// - `title` (str, content or none): The card's title.
 /// - `body` (content or none): The card's body.
 /// - `theme` (dictionary): A resolved theme.
@@ -203,7 +203,7 @@
 /// - `width` (auto or length): The card's width.
 /// - `height` (auto or length): The card's height.
 ///
-/// # Returns
+/// = Returns
 /// A styled box containing the card.
 #let draw-card(
   title,
@@ -295,10 +295,10 @@
 /// A cell is written as a `(title, body)` pair, a dictionary of `card` options,
 /// plain content standing for a body, or a `grid` element passed through.
 ///
-/// # Parameters
+/// = Parameters
 /// - `cell` (content, array or dictionary): The cell as written by the caller.
 ///
-/// # Returns
+/// = Returns
 /// A dictionary classifying the cell: `kind` is `"skip"`, `"line"`, `"row"` or
 /// `"cell"` for passthrough cells, or `"card"` with the keys `title`, `body`,
 /// `num`, `edge`, `accent`, `fill`, `colspan`, `rowspan`, `x` and `y` — each
@@ -349,12 +349,12 @@
 
 /// Asserts that a `card-grid` placement keyword is a plain integer.
 ///
-/// # Parameters
+/// = Parameters
 /// - `owner` (string): The option the value came from, e.g. `"colspan"`.
 /// - `value` (any): The value as written.
 /// - `minimum` (int): The smallest accepted value.
 ///
-/// # Returns
+/// = Returns
 /// The value itself, after the check.
 #let check-span(owner, value, minimum: 1) = {
   if value == none {
@@ -370,11 +370,11 @@
 
 /// Returns the cells of a `card-grid` laid out the way `grid` places them.
 ///
-/// # Parameters
+/// = Parameters
 /// - `pieces` (array): The cells, as `read-cell` classified them.
 /// - `columns` (int): The number of columns.
 ///
-/// # Returns
+/// = Returns
 /// An array parallel to `pieces`, one entry per piece, with the `row`, `col`,
 /// `colspan` and `rowspan` where that cell lands. A line gets a zero extent.
 #let place-cells(pieces, columns) = {
@@ -544,11 +544,11 @@
 /// `edge` is one side, applied to every card, or an array cycled over the cells
 /// in reading order.
 ///
-/// # Parameters
+/// = Parameters
 /// - `edge` (alignment, none or array): The grid's `edge`.
 /// - `index` (int): The position of the cell.
 ///
-/// # Returns
+/// = Returns
 /// The edge for that cell.
 #let edge-at(edge, index) = {
   if type(edge) == array {
@@ -564,13 +564,13 @@
 /// `grid` resolves them. `auto` tracks size to the natural widths the caller
 /// passes.
 ///
-/// # Parameters
+/// = Parameters
 /// - `columns` (int or array): The `columns` as passed by the caller.
 /// - `available` (length): The width the grid has to work with.
 /// - `natural` (array): The per-track natural width.
 /// - `gutter` (length): The gap between the columns.
 ///
-/// # Returns
+/// = Returns
 /// An array of lengths, one per column.
 #let track-widths(columns, available, natural, gutter) = {
   // A bare integer is a count of equal columns, the way `grid(columns: 3)` reads.

@@ -171,9 +171,9 @@ To color your own content, resolve the theme once and read plain values from it:
 | `theme-text(key)[..]` | Text in a theme color. |
 | `theme-box(key)[..]` | Box filled with a theme color. |
 | `with-theme(t => ..)` | Runs a function with the theme, supplying `context`. |
-| `block-code-background(type)` | Inline-code background a block uses; `context`. |
-| `card-code-background()` | Inline-code background a card uses; `context`. |
-| `header-dim-color()` | Dimmed color of inactive header entries; `context`. |
+| `theme-block-code-background(type)` | Inline-code background a block uses; `context`. |
+| `theme-card-code-background()` | Inline-code background a card uses; `context`. |
+| `theme-header-dim-color()` | Dimmed color of inactive header entries; `context`. |
 
 ## Header and Footer
 
@@ -217,6 +217,10 @@ instead of dropping information.
 | `tracker` | Show progress dots in the header | `true` |
 | `locale` | Language, `"EN"` or `"RU"` | `"EN"` |
 | `height` | Slide height (aspect ratio fixed at 16:10) | `12cm` |
+
+Configuration dictionaries are checked strictly: a key that the package does not
+define — usually a typo — fails the build with a message naming the key and
+listing the valid ones, instead of being ignored.
 
 ## License
 

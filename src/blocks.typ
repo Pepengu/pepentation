@@ -2,12 +2,12 @@
 
 /// Styles inline code with a background chip.
 ///
-/// # Parameters
+/// = Parameters
 /// - `code-background` (color): Background color for the code.
 /// - `code-text` (color or none): Text color, or `none` to inherit.
 /// - `content` (content): The content to style.
 ///
-/// # Returns
+/// = Returns
 /// The styled content.
 #let _style-raw(code-background: color, code-text: none, content: none) = {
   let styled-content = if code-text != none {
@@ -28,11 +28,11 @@
 ///
 /// The block color is lightened on a dark theme and darkened on a light one.
 ///
-/// # Parameters
+/// = Parameters
 /// - `block-color` (color): The block's color.
 /// - `is-dark-theme` (bool): Whether the theme is dark.
 ///
-/// # Returns
+/// = Returns
 /// The derived background color.
 #let _block-code-background(block-color, is-dark-theme) = {
   if is-dark-theme {
@@ -44,11 +44,11 @@
 
 /// Returns the inline-code background a block uses for its own code.
 ///
-/// # Parameters
+/// = Parameters
 /// - `block-type` (str): The block type, e.g. `"warning"`.
 /// - `theme` (dictionary): A resolved theme.
 ///
-/// # Returns
+/// = Returns
 /// The background color for inline code inside that block.
 #let block-code-background(block-type, theme) = {
   _block-code-background(
@@ -59,11 +59,11 @@
 
 /// Creates a presentation block with a colored background.
 ///
-/// # Parameters
+/// = Parameters
 /// - `block-type` (str): The block type, e.g. `"definition"`.
 /// - `content` (content): The content to display in the block.
 ///
-/// # Returns
+/// = Returns
 /// A styled box containing the content.
 #let _presentation-block(block-type: str, content: none) = context {
   let theme = themes.theme-state.get()

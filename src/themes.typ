@@ -1,5 +1,3 @@
-#import "utils.typ"
-
 /// Theme presets and theme resolution for presentations.
 ///
 /// Themes are dictionaries that are merged over `default-theme`.
@@ -45,12 +43,18 @@
 /// Only keys that `default-theme` defines are kept, and nested dictionaries such
 /// as `blocks` merge recursively.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme` (dictionary or none): The user theme.
 ///
-/// # Returns
+/// = Returns
 /// The complete theme.
-#let resolve(theme) = utils.merge-nested-dictionary(default-theme, theme)
+#let resolve(theme) = {
+  // Imported inside the body so the helper stays out of the `themes` module:
+  // the module is public for its presets, and a top-level import would expose
+  // `utils` (or this name) alongside them.
+  import "utils.typ": merge-nested-dictionary
+  merge-nested-dictionary(default-theme, theme, owner: "theme")
+}
 
 /// Reads one color from `theme` by dotted key path, e.g. `primary` or
 /// `blocks.info-color`.
@@ -59,12 +63,12 @@
 /// failing with a bare "dictionary does not contain key". `fallback` is returned
 /// when the stored value is `none`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme` (dictionary): A resolved theme.
 /// - `key` (string): The token to read.
 /// - `fallback` (any, default: `none`): Returned when the token is `none`.
 ///
-/// # Returns
+/// = Returns
 /// The color stored under `key`.
 #let color-at(theme, key, fallback: none) = {
   let path = key.split(".")

@@ -8,10 +8,10 @@
 /// A heading without a visible title falls back to its header label; a heading
 /// that does render text is passed through untouched.
 ///
-/// # Parameters
+/// = Parameters
 /// - `body` (content): The body of a heading.
 ///
-/// # Returns
+/// = Returns
 /// The entry text, or `none`.
 #let entry-label(body) = {
   if plain-text(body).trim() != "" {
@@ -24,11 +24,11 @@
 
 /// Renders the table of contents title for `locale`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme-config` (dictionary): Theme configuration.
 /// - `locale` (string): Language locale, `"EN"` or `"RU"`.
 ///
-/// # Returns
+/// = Returns
 /// The localized table of contents title.
 #let toc-title(theme-config, locale) = {
   let title = if locale == "RU" { [*Оглавление*] } else { [*Table of contents*] }
@@ -47,10 +47,10 @@
 /// Renders the detailed table of contents: level 1 and level 2 headings in a
 /// three-column layout with slide numbers.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme-config` (dictionary): Theme configuration.
 ///
-/// # Returns
+/// = Returns
 /// The detailed table of contents.
 #let detailed-style(theme-config) = {
   show outline.entry.where(level: 1): it => {
@@ -108,10 +108,10 @@
 /// Renders the simple table of contents: level 1 headings in a two-column grid
 /// of styled boxes.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme-config` (dictionary): Theme configuration.
 ///
-/// # Returns
+/// = Returns
 /// The simple table of contents.
 #let simple-style(theme-config) = {
   context {
@@ -147,12 +147,12 @@
 
 /// Renders the table of contents in the requested style.
 ///
-/// # Parameters
+/// = Parameters
 /// - `toc-style` (string): `"detailed"` or `"simple"`.
 /// - `theme-config` (dictionary): Theme configuration.
 /// - `locale` (string): Language locale, `"EN"` or `"RU"`.
 ///
-/// # Returns
+/// = Returns
 /// The table of contents page.
 #let render-toc(toc-style, theme-config, locale) = {
   toc-title(theme-config, locale)

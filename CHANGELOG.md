@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Header links: section names jump to the first slide of their section, and
   progress dots jump to the slide they mark. The collapsed glyphs of an
-  overlong tracker (a trailing ellipsis or a run marker) stay non-clickable.
+  overlong tracker (a trailing ellipsis or a run marker) are not clickable.
   Header links stay plain even when the document styles links.
 
 ## [0.4.0] - 2026-10-18
@@ -23,8 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   equal-height cards, reading-order numbering, a cycling `edge`/`accent`/`fill`,
   and passthrough of `grid.cell`, `grid.hline`, `grid.header` and `grid.footer`.
 - Theme color API: `resolve-theme`, `active-theme`, `theme-color`, `theme-text`,
-  `theme-box`, `with-theme`, `block-code-background`, `card-code-background` and
-  `header-dim-color` let user content read the resolved theme.
+  `theme-box`, `with-theme`, `theme-block-code-background`,
+  `theme-card-code-background` and `theme-header-dim-color` let user content read
+  the resolved theme.
 - The theme dictionaries now expose every color the template uses, including
   `dark`, `toc-background`, `toc-text`, `toc-stroke` and `card-background`.
 - `tracker: false` disables the header progress dots while keeping the header.
@@ -35,6 +36,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `footer.min-text-size` and grows the band within `footer.max-lines`, and fails
   the build with a message instead of dropping information when it cannot fit.
 - Header sizing now matches the footer, so the two bands scale together.
+- Configuration dictionaries (`title-slide`, `footer`, `theme`) now reject
+  unknown keys with a build error naming the key and listing the valid ones,
+  instead of silently ignoring them.
+- The theme accessors were renamed for a consistent `theme-*` namespace:
+  `block-code-background` is now `theme-block-code-background`,
+  `card-code-background` is now `theme-card-code-background`, and
+  `header-dim-color` is now `theme-header-dim-color`.
+
+### Removed
+
+- The top-level `theme-state` binding is no longer exported; read the live theme
+  with `active-theme()` (or the `theme-color`, `theme-text` and `theme-box`
+  helpers).
+- The internal modules (`utils`, `layout`, `blocks`, `cards`, `toc`) are no
+  longer part of the public surface: `import ...: *` brings the documented API
+  and the `themes` presets only.
 
 ### Fixed
 

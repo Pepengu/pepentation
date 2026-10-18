@@ -23,12 +23,12 @@
 /// The size and fill are stated on every call so that measurement agrees with
 /// what is drawn; the text is ragged right and never hyphenated.
 ///
-/// # Parameters
+/// = Parameters
 /// - `size` (length): Font size of the text.
 /// - `fill` (color): Fill of the text.
 /// - `body` (str or content): The text itself.
 ///
-/// # Returns
+/// = Returns
 /// A content block with the requested text.
 #let header-text(size: header-title-size, fill: black, body) = {
   // The header is a list of short labels in narrow columns, so the text is set
@@ -45,11 +45,11 @@
 /// overflowing tracker represent runs of slides rather than one each, so they
 /// carry no target.
 ///
-/// # Parameters
+/// = Parameters
 /// - `row` (array): Dot records, as returned by `render-tracker`.
 /// - `color` (color): Fill of the glyphs.
 ///
-/// # Returns
+/// = Returns
 /// The rendered row.
 #let tracker-row(row, color) = {
   // One `header-text` call for the whole row. Every call carries its own `set
@@ -63,10 +63,10 @@
 
 /// Measures the advance width of every tracker glyph at a given size.
 ///
-/// # Parameters
+/// = Parameters
 /// - `size` (length): Font size to measure at.
 ///
-/// # Returns
+/// = Returns
 /// A dictionary mapping every tracker glyph to its advance width.
 #let glyph-widths(size) = (
   "•": measure(header-text(size: size, "•")).width,
@@ -80,13 +80,13 @@
 /// `reserve` is left free at the end of every row, so a trailing `…` always
 /// fits on the last row.
 ///
-/// # Parameters
+/// = Parameters
 /// - `dots` (array): Dot records to pack, each with a `glyph` and a `location`.
 /// - `widths` (dictionary): Glyph widths as returned by `glyph-widths`.
 /// - `available-width` (length): Width of a single row.
 /// - `reserve` (length): Width to keep free at the end of every row.
 ///
-/// # Returns
+/// = Returns
 /// An array of rows, each being an array of dot records.
 #let pack-rows(dots, widths, available-width, reserve) = {
   let rows = ()
@@ -115,7 +115,7 @@
 ///
 /// `dots` is in presentation order and holds at most one `●`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `dots` (array): Dot records with a `glyph` and a `location`, in
 ///   presentation order.
 /// - `widths` (dictionary): Glyph widths as returned by `glyph-widths`.
@@ -123,7 +123,7 @@
 /// - `max-rows` (integer): Maximum number of rows.
 /// - `hide-limit` (float): Maximum share of slides hidden behind `…`.
 ///
-/// # Returns
+/// = Returns
 /// An array of rows, each being an array of dot records. Only the plain
 /// one-glyph-per-slide rows keep their `location`; the collapsed glyphs of an
 /// overflowing tracker are returned without one.
@@ -195,12 +195,12 @@
 ///
 /// `build` renders the measured text, so measurement and rendering agree.
 ///
-/// # Parameters
+/// = Parameters
 /// - `size` (length): Font size to measure at.
 /// - `lines` (integer): Number of lines.
 /// - `build` (function, default: `header-text`): Renders the measured text.
 ///
-/// # Returns
+/// = Returns
 /// The height of the block.
 #let line-budget(size, lines, build: header-text) = {
   let body = [x]
@@ -210,13 +210,13 @@
 
 /// Returns the height of a title wrapped into `max-width`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `title` (str): The title to measure.
 /// - `size` (length): Font size of the title.
 /// - `max-width` (length): Maximum width of a line.
 /// - `build` (function, default: `header-text`): Renders the measured text.
 ///
-/// # Returns
+/// = Returns
 /// The height of the wrapped title.
 #let title-height(title, size, max-width, build: header-text) = {
   measure(box(width: max-width, build(size: size)[#title])).height
@@ -224,18 +224,18 @@
 
 /// Returns the width of `title` when it is not wrapped.
 ///
-/// # Parameters
+/// = Parameters
 /// - `title` (str): The title to measure.
 /// - `size` (length): Font size of the title.
 /// - `build` (function, default: `header-text`): Renders the measured text.
 ///
-/// # Returns
+/// = Returns
 /// The width of the title.
 #let title-width(title, size, build: header-text) = measure(build(size: size)[#title]).width
 
 /// Checks whether a title fits into `max-lines` lines of `max-width`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `title` (str): The title to check.
 /// - `size` (length): Font size of the title.
 /// - `max-width` (length): Width of a single line.
@@ -244,7 +244,7 @@
 ///   lines, if already measured.
 /// - `build` (function, default: `header-text`): Renders the measured text.
 ///
-/// # Returns
+/// = Returns
 /// `true` if the title fits.
 #let title-fits(title, size, max-width, max-lines, budget: none, build: header-text) = {
   if title.len() == 0 { return true }
@@ -257,14 +257,14 @@
 ///
 /// The result is the maximum over all titles, and never more than `max-lines`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `titles` (array): Titles to fit.
 /// - `size` (length): Font size to measure at.
 /// - `max-width` (length): Width of a single line.
 /// - `max-lines` (integer): Largest row count of interest.
 /// - `build` (function, default: `header-text`): Renders the measured text.
 ///
-/// # Returns
+/// = Returns
 /// The number of lines, between `1` and `max-lines`.
 #let title-rows(titles, size, max-width, max-lines, build: header-text) = {
   let rows = max-lines
@@ -285,13 +285,13 @@
 
 /// Truncates a title to the longest prefix that still fits, adding `…`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `title` (str): The title to truncate.
 /// - `size` (length): Font size of the title.
 /// - `max-width` (length): Width of a single line.
 /// - `max-lines` (integer): Maximum number of lines.
 ///
-/// # Returns
+/// = Returns
 /// The truncated title.
 #let truncate-title(title, size, max-width, max-lines) = {
   let clusters = title.clusters()
@@ -311,10 +311,10 @@
 
 /// Returns the dimmed color the navigation header draws non-current sections in.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme` (dictionary): A resolved theme.
 ///
-/// # Returns
+/// = Returns
 /// The dimmed header text color.
 #let header-dim-color(theme) = theme.sub-text.rgb().transparentize(50%)
 
@@ -326,12 +326,12 @@
 /// `header-dim-color`. Each title links to the first slide of its section. The
 /// tracker's height is bounded (see `render-tracker`), and it is optional.
 ///
-/// # Parameters
+/// = Parameters
 /// - `theme` (dictionary): Theme configuration.
 /// - `width` (length): Width available to the header, excluding page margins.
 /// - `tracker` (boolean, default: `true`): Whether to draw the progress dots.
 ///
-/// # Returns
+/// = Returns
 /// The rendered header.
 #let create-header(theme, width, tracker: true) = {
   context {
@@ -530,10 +530,10 @@
 ///
 /// Each block keeps `footer-cell-padding` free on both sides.
 ///
-/// # Parameters
+/// = Parameters
 /// - `page-width` (length): The width of the page.
 ///
-/// # Returns
+/// = Returns
 /// The three text widths, in the order the blocks are drawn.
 #let footer-block-widths(page-width) = {
   let padding = footer-cell-padding
@@ -542,12 +542,12 @@
 
 /// Builds text with the properties the footer is rendered and measured with.
 ///
-/// # Parameters
+/// = Parameters
 /// - `size` (length): Font size of the text.
 /// - `fill` (color): Fill of the text.
 /// - `body` (str or content): The text itself.
 ///
-/// # Returns
+/// = Returns
 /// A content block with the requested text.
 #let footer-text(size: footer-text-size, fill: black, body) = {
   set par(justify: false)
@@ -556,13 +556,13 @@
 
 /// Returns the number of rows a label needs inside a column of `row-width`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `label` (str): The label to measure.
 /// - `size` (length): Font size to measure at.
 /// - `row-width` (length): Width of a single row.
 /// - `max-lines` (integer): Largest row count of interest.
 ///
-/// # Returns
+/// = Returns
 /// The number of rows, `0` for an empty label, or `none` if it needs more than
 /// `max-lines` rows.
 #let footer-rows(label, size, row-width, max-lines) = {
@@ -577,11 +577,11 @@
 
 /// Returns the height of a footer band of `rows` rows.
 ///
-/// # Parameters
+/// = Parameters
 /// - `rows` (integer): Number of rows in the band.
 /// - `line-height` (length, default: `footer-line-height`): Height of one row.
 ///
-/// # Returns
+/// = Returns
 /// The height of the band.
 #let footer-band-height(rows, line-height: footer-line-height) = footer-band-padding * 2 + line-height * rows
 
@@ -591,10 +591,10 @@
 /// not of the band a particular deck needs, because a page margin cannot depend
 /// on measured text.
 ///
-/// # Parameters
+/// = Parameters
 /// - `footer` (dictionary): Footer configuration.
 ///
-/// # Returns
+/// = Returns
 /// The reserved height, or `0pt` if the footer is disabled.
 #let footer-reserved-height(footer) = {
   if not footer.enable { return 0pt }
@@ -612,11 +612,11 @@
 /// font before a taller band. A footer that does not fit into `max-lines` rows
 /// even at `min-text-size` fails the build; nothing is truncated.
 ///
-/// # Parameters
+/// = Parameters
 /// - `footer` (dictionary): Footer configuration.
 /// - `page-width` (length): The width of the page.
 ///
-/// # Returns
+/// = Returns
 /// A dictionary describing the footer: the primary and secondary `size`, the
 /// `rows` and `band-height`, the column widths, and the exact labels to draw.
 #let footer-layout(footer, page-width) = {
@@ -813,12 +813,12 @@
 /// `footer-layout`; it is as wide as the page, so the caller centres it to reach
 /// both page edges.
 ///
-/// # Parameters
+/// = Parameters
 /// - `footer` (dictionary): Footer configuration.
 /// - `theme` (dictionary): Theme configuration.
 /// - `page-width` (length): The width of the page.
 ///
-/// # Returns
+/// = Returns
 /// The rendered footer, or nothing if the footer is disabled.
 #let create-footer(footer, theme, page-width) = {
   if not footer.enable { return }

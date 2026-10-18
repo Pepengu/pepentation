@@ -1,23 +1,42 @@
-/// Merges `user-dict` into `default-dict`, keeping only keys that `default-dict`
-/// defines.
+/// Merges `user-dict` into `default-dict`.
 ///
-/// # Parameters
+/// Every key of `user-dict` must exist in `default-dict`; an unknown key is a
+/// mistake (usually a typo) and fails the build with a message listing the valid
+/// keys, rather than being dropped silently. The result is a new dictionary, so
+/// neither input is modified.
+///
+/// = Parameters
 /// - `default-dict` (dictionary): The dictionary with all possible keys.
 /// - `user-dict` (dictionary or none): The user values to merge.
+/// - `owner` (string or none): The configuration the keys come from, used in the
+///   error message.
 ///
-/// # Returns
+/// = Returns
 /// A new dictionary with user values merged into the defaults.
-#let merge-dictionary(default-dict, user-dict) = {
+#let merge-dictionary(default-dict, user-dict, owner: none) = {
   if user-dict == none {
     return default-dict
   }
-  let new-dict = default-dict
+  let unknown = user-dict.keys().filter(key => key not in default-dict.keys())
+  if unknown.len() > 0 {
+    panic(
+      "pepentation: unknown key"
+        + (if unknown.len() == 1 { " " } else { "s " })
+        + unknown.map(repr).join(", ")
+        + (if owner == none { "" } else { " in " + owner })
+        + "; valid keys: " + default-dict.keys().join(", "),
+    )
+  }
+  let merged = (:)
+  for (key, value) in default-dict {
+    merged.insert(key, value)
+  }
   for (key, value) in user-dict {
     if key in default-dict.keys() {
-      new-dict.insert(key, value)
+      merged.insert(key, value)
     }
   }
-  return new-dict
+  merged
 }
 
 /// Joins `items` with `separator`, returning `""` for an empty array.
@@ -26,11 +45,11 @@
 /// an empty array without it yields `none`, which leaks into callers that
 /// expect text. This stays within the compiler version the package declares.
 ///
-/// # Parameters
+/// = Parameters
 /// - `items` (array): The items to join.
 /// - `separator` (str): The text placed between the items.
 ///
-/// # Returns
+/// = Returns
 /// The joined string, or `""` if `items` is empty.
 #let join-or-empty(items, separator) = {
   if items.len() == 0 { "" } else { items.join(separator) }
@@ -42,10 +61,10 @@
 /// (`sequence`, `strong`, `emph`, …) are traversed in order, while `metadata`,
 /// labels and any other element contribute nothing.
 ///
-/// # Parameters
+/// = Parameters
 /// - `value` (any): The value to convert.
 ///
-/// # Returns
+/// = Returns
 /// A string with the plain text of `value`.
 #let plain-text(value) = {
   if value == none { return "" }
@@ -81,10 +100,10 @@
 /// holding a dictionary is read as options, one holding anything else as the
 /// subtitle, and a `none` value counts as unset.
 ///
-/// # Parameters
+/// = Parameters
 /// - `body` (content): The body of a heading.
 ///
-/// # Returns
+/// = Returns
 /// A dictionary with the keys:
 /// - `title` (content): The heading body without its metadata.
 /// - `subtitle` (any): The subtitle, or `none`.
@@ -163,10 +182,10 @@
 /// full title is used. The section slide and the table of contents always show
 /// the full title.
 ///
-/// # Parameters
+/// = Parameters
 /// - `body` (content): The body of a heading.
 ///
-/// # Returns
+/// = Returns
 /// The header label.
 #let heading-title(body) = {
   let parts = heading-parts(body)
@@ -181,13 +200,13 @@
 
 /// Returns the current month and year, formatted for `locale`.
 ///
-/// # Parameters
+/// = Parameters
 /// - `locale` (string): The locale code, `"EN"` or `"RU"`.
 ///
-/// # Returns
+/// = Returns
 /// A formatted month and year.
 ///
-/// # Panics
+/// = Panics
 /// Panics if `locale` is neither `"EN"` nor `"RU"`.
 #let today(locale) = {
   assert(locale in ("RU", "EN"), message: "Locale must be 'RU' or 'EN'")
@@ -206,26 +225,56 @@
 
 /// Merges `user-dict` into `default-dict`, recursing into nested dictionaries.
 ///
-/// # Parameters
+/// Every key of `user-dict`, at every level, must exist in `default-dict`; an
+/// unknown key fails the build with a message naming the dotted path it came
+/// from. The result is a new dictionary, so `default-dict` and its nested
+/// dictionaries are never modified.
+///
+/// = Parameters
 /// - `default-dict` (dictionary): The dictionary with all possible keys.
 /// - `user-dict` (dictionary or none): The user values to merge.
+/// - `owner` (string or none): The configuration the keys come from, used in the
+///   error message.
+/// - `prefix` (string, default: `""`): The dotted path built up while recursing.
 ///
-/// # Returns
+/// = Returns
 /// A new dictionary with user values merged into the defaults, including nested
 /// dictionaries.
-#let merge-nested-dictionary(default-dict, user-dict) = {
+#let merge-nested-dictionary(default-dict, user-dict, owner: none, prefix: "") = {
   if user-dict == none {
     return default-dict
   }
-  let new-dict = default-dict
-  for (key, value) in user-dict {
-    if key in default-dict.keys() {
-      if type(default-dict.at(key)) == dictionary and type(value) == dictionary {
-        new-dict.insert(key, merge-nested-dictionary(default-dict.at(key), value))
+  let unknown = user-dict.keys().filter(key => key not in default-dict.keys())
+  if unknown.len() > 0 {
+    let location = if owner == none { prefix } else if prefix == "" { owner } else { owner + "." + prefix }
+    panic(
+      "pepentation: unknown key"
+        + (if unknown.len() == 1 { " " } else { "s " })
+        + unknown.map(repr).join(", ")
+        + (if location == "" { "" } else { " in " + location })
+        + "; valid keys: " + default-dict.keys().join(", "),
+    )
+  }
+  let merged = (:)
+  for (key, value) in default-dict {
+    if key in user-dict {
+      let user-value = user-dict.at(key)
+      if type(value) == dictionary and type(user-value) == dictionary {
+        merged.insert(
+          key,
+          merge-nested-dictionary(
+            value,
+            user-value,
+            owner: owner,
+            prefix: if prefix == "" { key } else { prefix + "." + key },
+          ),
+        )
       } else {
-        new-dict.insert(key, value)
+        merged.insert(key, user-value)
       }
+    } else {
+      merged.insert(key, value)
     }
   }
-  return new-dict
+  merged
 }

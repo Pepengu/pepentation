@@ -29,3 +29,18 @@ jobs:
         run: |
           typst compile --root . tests/smoke.typ /tmp/smoke.pdf
           typst compile --root . tests/styles.typ /tmp/styles.pdf
+          typst compile --root . tests/config.typ /tmp/config.pdf
+
+      - name: Reject unknown configuration keys
+        run: |
+          for test in config-unknown theme-unknown; do
+            if typst compile --root . "tests/$test.typ" "/tmp/$test.pdf" 2>"/tmp/$test.err"; then
+              echo "::error::$test.typ compiled but an unknown key must fail the build"
+              exit 1
+            fi
+            grep -q "pepentation: unknown key" "/tmp/$test.err" || {
+              echo "::error::$test.typ failed without the expected unknown-key message"
+              cat "/tmp/$test.err"
+              exit 1
+            }
+          done
