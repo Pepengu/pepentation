@@ -1,15 +1,12 @@
-/// Merges a user dictionary into a default dictionary.
-///
-/// Only keys present in the default dictionary are updated. Keys in `user-dict`
-/// that are not in `default-dict` are ignored. If `user-dict` is `none`, the
-/// default dictionary is returned unchanged.
+/// Merges `user-dict` into `default-dict`, keeping only keys that `default-dict`
+/// defines.
 ///
 /// # Parameters
-/// - `default-dict` (dictionary): The default dictionary with all possible keys.
-/// - `user-dict` (dictionary or none): The user-provided dictionary to merge.
+/// - `default-dict` (dictionary): The dictionary with all possible keys.
+/// - `user-dict` (dictionary or none): The user values to merge.
 ///
 /// # Returns
-/// A new dictionary with user values merged into defaults.
+/// A new dictionary with user values merged into the defaults.
 #let merge-dictionary(default-dict, user-dict) = {
   if user-dict == none {
     return default-dict
@@ -23,15 +20,11 @@
   return new-dict
 }
 
-/// Converts a value into its plain text representation.
+/// Returns the plain text of `value`.
 ///
-/// Styles and invisible elements are dropped, so the result can be measured and
-/// truncated reliably:
-/// - `str` values are returned unchanged.
-/// - `text` elements yield their raw text.
-/// - Containers (`sequence`, `strong`, `emph`, ...) are traversed in order.
-/// - `metadata` and labels yield nothing.
-/// - Any other element yields nothing as well.
+/// Strings are returned as-is and numbers are stringified. Containers
+/// (`sequence`, `strong`, `emph`, …) are traversed in order, while `metadata`,
+/// labels and any other element contribute nothing.
 ///
 /// # Parameters
 /// - `value` (any): The value to convert.
@@ -62,44 +55,25 @@
   ""
 }
 
-/// Splits a heading body into its title, its optional subtitle and its optional
-/// header label.
+/// Splits a heading body into its title, subtitle, header label and
+/// `section-slide` flag.
 ///
-/// Section slides built with `section-slide` store the subtitle as `metadata`
-/// inside the heading body, together with the `<section-subtitle>` label, and a
-/// section can carry a shorter label for the header in the same way:
-///
-/// ```typ
-/// = Cargo и компилятор #metadata("17 минут")                  // subtitle
-/// = Cargo и компилятор #metadata((header: "Cargo"))          // header label
-/// ```
-///
-/// A section that should exist in the header and the table of contents without
-/// taking a slide of its own says so with `section-slide: false`. Leaving the
-/// title out of the heading then keeps the visible title empty:
-///
-/// ```typ
-/// = #metadata((header: "Владение", section-slide: false))
-/// ```
-///
-/// That metadata is not part of the visible title, so it is split off here to
-/// keep title measurements accurate. A metadata element holding a dictionary is
-/// read as a set of options, and one holding anything else is read as the
-/// subtitle, which is the form `section-slide` uses. The read keys are
-/// `header`, `subtitle` and `section-slide`; any other key is ignored, so
-/// unrelated metadata keeps working. All of them are taken from the first
-/// metadata element that supplies them, and a `none` value counts as "not set".
+/// A section slide stores its subtitle as `metadata` inside the heading body,
+/// and a section can carry a shorter header label or opt out of its own slide
+/// the same way. That metadata is not part of the visible title, so it is
+/// stripped here to keep title measurements accurate. A metadata element
+/// holding a dictionary is read as options, one holding anything else as the
+/// subtitle, and a `none` value counts as unset.
 ///
 /// # Parameters
 /// - `body` (content): The body of a heading.
 ///
 /// # Returns
 /// A dictionary with the keys:
-/// - `title` (content): The heading body without any metadata.
+/// - `title` (content): The heading body without its metadata.
 /// - `subtitle` (any): The subtitle, or `none`.
 /// - `header` (str or content): The label for the header, or `none`.
-/// - `section-slide` (bool or none): `false` to leave out the section slide of
-///   this heading, `true` or `none` to render it.
+/// - `section-slide` (bool or none): `false` to omit the section slide.
 #let heading-parts(body) = {
   let title = []
   let subtitle = none
@@ -116,8 +90,7 @@
   // A content block holding nothing but one element collapses into that
   // element, so a heading that carries only metadata arrives as the metadata
   // element itself and has no children to walk. Treating it as a one-element
-  // sequence keeps metadata from being silently dropped, which is what happened
-  // to `= #metadata(..)` before.
+  // sequence keeps metadata from being silently dropped.
   let children = if type(body) == content and body.has("children") {
     body.at("children")
   } else if type(body) == content and body.has("value") {
@@ -170,15 +143,15 @@
 
 /// Returns the text a section contributes to the header.
 ///
-/// A section can override that text with `metadata((header: ...))`, which keeps
-/// long section titles out of the header without renaming the section itself:
-/// the section slide and the table of contents still show the full title.
+/// A section can override that text with `metadata((header: …))`; otherwise its
+/// full title is used. The section slide and the table of contents always show
+/// the full title.
 ///
 /// # Parameters
 /// - `body` (content): The body of a heading.
 ///
 /// # Returns
-/// A string with the label for the header.
+/// The header label.
 #let heading-title(body) = {
   let parts = heading-parts(body)
   if parts.header != none {
@@ -190,24 +163,22 @@
   }
 }
 
-/// Returns the current date as a formatted string based on locale.
-///
-/// The date is formatted as "Month Year" (e.g., "January 2025" or "Январь 2025").
+/// Returns the current month and year, formatted for `locale`.
 ///
 /// # Parameters
-/// - `locale` (string): The locale code, either `"EN"` or `"RU"`.
+/// - `locale` (string): The locale code, `"EN"` or `"RU"`.
 ///
 /// # Returns
-/// A formatted string containing the current month and year.
+/// A formatted month and year.
 ///
 /// # Panics
-/// Panics if `locale` is not `"EN"` or `"RU"`.
+/// Panics if `locale` is neither `"EN"` nor `"RU"`.
 #let today(locale) = {
   assert(locale in ("RU", "EN"), message: "Locale must be 'RU' or 'EN'")
 
   let now = datetime.today()
   let month-idx = now.month() - 1
-  
+
   let months = if locale == "RU" {
     ("Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь")
   } else {
@@ -217,17 +188,15 @@
   [#months.at(month-idx) #now.year()]
 }
 
-/// Merges nested dictionaries, including sub-dictionaries.
-///
-/// This function handles merging of nested dictionary structures, such as
-/// theme dictionaries with a `blocks` sub-dictionary.
+/// Merges `user-dict` into `default-dict`, recursing into nested dictionaries.
 ///
 /// # Parameters
-/// - `default-dict` (dictionary): The default dictionary with all possible keys.
-/// - `user-dict` (dictionary or none): The user-provided dictionary to merge.
+/// - `default-dict` (dictionary): The dictionary with all possible keys.
+/// - `user-dict` (dictionary or none): The user values to merge.
 ///
 /// # Returns
-/// A new dictionary with user values merged into defaults, including nested dictionaries.
+/// A new dictionary with user values merged into the defaults, including nested
+/// dictionaries.
 #let merge-nested-dictionary(default-dict, user-dict) = {
   if user-dict == none {
     return default-dict

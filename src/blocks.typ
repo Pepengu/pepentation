@@ -1,16 +1,14 @@
 #import "themes.typ"
 
-/// Styles inline code blocks with a background color.
-///
-/// This is an internal helper function that applies styling to raw code blocks.
+/// Styles inline code with a background chip.
 ///
 /// # Parameters
-/// - `code-background` (color): Background color for inline code.
-/// - `code-text` (color or none): Text color for inline code (optional).
+/// - `code-background` (color): Background color for the code.
+/// - `code-text` (color or none): Text color, or `none` to inherit.
 /// - `content` (content): The content to style.
 ///
 /// # Returns
-/// A styled box containing the content.
+/// The styled content.
 #let _style-raw(code-background: color, code-text: none, content: none) = {
   let styled-content = if code-text != none {
     text(fill: code-text, content)
@@ -26,10 +24,16 @@
   )
 }
 
-/// Helper to calculate code background for blocks.
+/// Derives the chip background for code inside a block.
 ///
-/// For dark themes: lighten block color to create lighter code background.
-/// For light themes: darken block color to create darker code background.
+/// The block color is lightened on a dark theme and darkened on a light one.
+///
+/// # Parameters
+/// - `block-color` (color): The block's color.
+/// - `is-dark-theme` (bool): Whether the theme is dark.
+///
+/// # Returns
+/// The derived background color.
 #let _block-code-background(block-color, is-dark-theme) = {
   if is-dark-theme {
     block-color.rgb().lighten(30%).transparentize(50%)
@@ -38,16 +42,11 @@
   }
 }
 
-/// The inline-code background a presentation block uses for its own code.
-///
-/// This is a derived color rather than a stored token: it is computed from the
-/// block's color and the theme's `dark` flag every time the block renders. It is
-/// exposed through `lib.typ` as `block-code-background` so that code styled to
-/// match a block matches the block exactly.
+/// Returns the inline-code background a block uses for its own code.
 ///
 /// # Parameters
-/// - `block-type` (str): The block type, e.g. `"warning"` or `"info"`.
-/// - `theme` (dictionary): A resolved theme dictionary.
+/// - `block-type` (str): The block type, e.g. `"warning"`.
+/// - `theme` (dictionary): A resolved theme.
 ///
 /// # Returns
 /// The background color for inline code inside that block.
@@ -58,18 +57,14 @@
   )
 }
 
-/// Creates a styled presentation block with a colored background.
-///
-/// This is an internal helper function that creates the base styling for
-/// presentation blocks (definition, warning, remark, hint, info, example, quote, success, failure).
-/// It retrieves theme state internally to determine colors and styling.
+/// Creates a presentation block with a colored background.
 ///
 /// # Parameters
-/// - `block-type` (str): The type of block (e.g., "definition", "warning").
+/// - `block-type` (str): The block type, e.g. `"definition"`.
 /// - `content` (content): The content to display in the block.
 ///
 /// # Returns
-/// A styled box containing the content with appropriate background and padding.
+/// A styled box containing the content.
 #let _presentation-block(block-type: str, content: none) = context {
   let theme = themes.theme-state.get()
   let block-color = themes.color-at(theme, "blocks." + block-type + "-color")
@@ -85,74 +80,47 @@
   )
 }
 
-/// Creates a definition block with gray background.
-///
-/// This function is re-exported in `lib.typ` with full documentation.
-/// See `lib.typ` for usage examples.
+/// A definition block, re-exported from `lib.typ`.
 #let definition(content) = context {
   _presentation-block(block-type: "definition", content: content)
 }
 
-/// Creates a warning block with red background.
-///
-/// This function is re-exported in `lib.typ` with full documentation.
-/// See `lib.typ` for usage examples.
+/// A warning block, re-exported from `lib.typ`.
 #let warning(content) = context {
   _presentation-block(block-type: "warning", content: content)
 }
 
-/// Creates a remark block with orange background.
-///
-/// This function is re-exported in `lib.typ` with full documentation.
-/// See `lib.typ` for usage examples.
+/// A remark block, re-exported from `lib.typ`.
 #let remark(content) = context {
   _presentation-block(block-type: "remark", content: content)
 }
 
-/// Creates a hint block with green background.
-///
-/// This function is re-exported in `lib.typ` with full documentation.
-/// See `lib.typ` for usage examples.
+/// A hint block, re-exported from `lib.typ`.
 #let hint(content) = context {
   _presentation-block(block-type: "hint", content: content)
 }
 
-/// Creates an info block with blue background.
-///
-/// This function is re-exported in `lib.typ` with full documentation.
-/// See `lib.typ` for usage examples.
+/// An info block, re-exported from `lib.typ`.
 #let info(content) = context {
   _presentation-block(block-type: "info", content: content)
 }
 
-/// Creates an example block with purple background.
-///
-/// This function is re-exported in `lib.typ` with full documentation.
-/// See `lib.typ` for usage examples.
+/// An example block, re-exported from `lib.typ`.
 #let example(content) = context {
   _presentation-block(block-type: "example", content: content)
 }
 
-/// Creates a quote block with neutral gray background.
-///
-/// This function is re-exported in `lib.typ` with full documentation.
-/// See `lib.typ` for usage examples.
+/// A quote block, re-exported from `lib.typ`.
 #let quote(content) = context {
   _presentation-block(block-type: "quote", content: content)
 }
 
-/// Creates a success block with green background.
-///
-/// This function is re-exported in `lib.typ` with full documentation.
-/// See `lib.typ` for usage examples.
+/// A success block, re-exported from `lib.typ`.
 #let success(content) = context {
   _presentation-block(block-type: "success", content: content)
 }
 
-/// Creates a failure block with red background.
-///
-/// This function is re-exported in `lib.typ` with full documentation.
-/// See `lib.typ` for usage examples.
+/// A failure block, re-exported from `lib.typ`.
 #let failure(content) = context {
   _presentation-block(block-type: "failure", content: content)
 }

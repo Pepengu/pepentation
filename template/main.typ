@@ -26,7 +26,7 @@ This is a slide with a title
 
 #lorem(100)
 
-//If no title is provided it will not be shown in table of content
+// A slide without a title is omitted from the table of contents.
 ==
 
 This is slide with no title

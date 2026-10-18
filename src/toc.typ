@@ -1,17 +1,18 @@
-/// Table of Contents (ToC) module for Pepentation presentation library.
-///
-/// This module provides functions to render different styles of table of contents
-/// for presentations, supporting both detailed (multi-column with subheadings)
-/// and simple (grid-based) layouts.
+/// Renders the presentation table of contents in its detailed or simple style.
 
 #import "utils.typ": heading-title, plain-text
 
-/// The text a table of contents entry shows for a heading body, or `none` when
-/// the heading has no text to show at all.
+/// Returns the text a table of contents entry shows for a heading body, or
+/// `none` when the heading has no text to show.
 ///
-/// A heading without a visible title carries its text in the metadata instead,
-/// so the header label is used as a fallback. Titles that do render text are
-/// passed through untouched, which keeps their formatting.
+/// A heading without a visible title falls back to its header label; a heading
+/// that does render text is passed through untouched.
+///
+/// # Parameters
+/// - `body` (content): The body of a heading.
+///
+/// # Returns
+/// The entry text, or `none`.
 #let entry-label(body) = {
   if plain-text(body).trim() != "" {
     body
@@ -21,14 +22,14 @@
   }
 }
 
-/// Renders the table of contents title based on the locale.
+/// Renders the table of contents title for `locale`.
 ///
 /// # Parameters
-/// - `theme-config` (dictionary): Theme configuration dictionary.
-/// - `locale` (string): Language locale ("EN" or "RU").
+/// - `theme-config` (dictionary): Theme configuration.
+/// - `locale` (string): Language locale, `"EN"` or `"RU"`.
 ///
 /// # Returns
-/// Content for the localized table of contents title.
+/// The localized table of contents title.
 #let toc-title(theme-config, locale) = {
   let title = if locale == "RU" { [*Оглавление*] } else { [*Table of contents*] }
   v(0.5em)
@@ -43,16 +44,14 @@
   v(1.5em)
 }
 
-/// Renders a detailed table of contents with 3 columns and subheadings.
-///
-/// This style displays level 1 headings with slide numbers and includes
-/// level 2 subheadings in a compact multi-column layout.
+/// Renders the detailed table of contents: level 1 and level 2 headings in a
+/// three-column layout with slide numbers.
 ///
 /// # Parameters
-/// - `theme-config` (dictionary): Theme configuration dictionary.
+/// - `theme-config` (dictionary): Theme configuration.
 ///
 /// # Returns
-/// Content for the detailed table of contents.
+/// The detailed table of contents.
 #let detailed-style(theme-config) = {
   show outline.entry.where(level: 1): it => {
     if entry-label(it.element.body) == none {
@@ -106,16 +105,14 @@
   columns(3, outline(depth: 2, title: none))
 }
 
-/// Renders a simple table of contents in a 2-column grid layout.
-///
-/// This style displays level 1 headings only in a grid of styled boxes
-/// with slide numbers.
+/// Renders the simple table of contents: level 1 headings in a two-column grid
+/// of styled boxes.
 ///
 /// # Parameters
-/// - `theme-config` (dictionary): Theme configuration dictionary.
+/// - `theme-config` (dictionary): Theme configuration.
 ///
 /// # Returns
-/// Content for the simple table of contents.
+/// The simple table of contents.
 #let simple-style(theme-config) = {
   context {
     let entries = query(heading.where(level: 1))
@@ -148,15 +145,15 @@
   }
 }
 
-/// Renders the table of contents with the specified style.
+/// Renders the table of contents in the requested style.
 ///
 /// # Parameters
-/// - `toc-style` (string): The style to use ("detailed" or "simple").
-/// - `theme-config` (dictionary): Theme configuration dictionary.
-/// - `locale` (string): Language locale ("EN" or "RU").
+/// - `toc-style` (string): `"detailed"` or `"simple"`.
+/// - `theme-config` (dictionary): Theme configuration.
+/// - `locale` (string): Language locale, `"EN"` or `"RU"`.
 ///
 /// # Returns
-/// Content for the table of contents page.
+/// The table of contents page.
 #let render-toc(toc-style, theme-config, locale) = {
   toc-title(theme-config, locale)
 

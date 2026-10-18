@@ -5,328 +5,153 @@
 #import "src/themes.typ" as themes
 #import "src/toc.typ"
 
-/// A styled block for displaying definitions.
-///
-/// This function creates a gray-colored block suitable for highlighting
-/// definitions, theorems, or important concepts in your presentation.
+/// A styled block for definitions.
 ///
 /// # Example
 /// ```typ
-/// #definition[
-///   *Euclid's Algorithm*
-///   An efficient method for computing the GCD.
-/// ]
+/// #definition[*Term.* A definition.]
 /// ```
 #let definition = blocks.definition
 
-/// A styled block for displaying warnings.
-///
-/// This function creates a red-colored block suitable for highlighting
-/// warnings, cautions, or important notices in your presentation.
+/// A styled block for warnings.
 ///
 /// # Example
 /// ```typ
-/// #warning[
-///   *Warning – undefined case*
-///   `gcd(0, 0)` is mathematically undefined.
-/// ]
+/// #warning[Something to avoid.]
 /// ```
 #let warning = blocks.warning
 
-/// A styled block for displaying remarks.
-///
-/// This function creates an orange-colored block suitable for highlighting
-/// remarks, notes, or additional observations in your presentation.
+/// A styled block for remarks.
 ///
 /// # Example
 /// ```typ
-/// #remark[
-///   *Remark – symmetry property*
-///   `gcd(a, b)` should always equal `gcd(b, a)`.
-/// ]
+/// #remark[An additional note.]
 /// ```
 #let remark = blocks.remark
 
-/// A styled block for displaying hints.
-///
-/// This function creates a green-colored block suitable for highlighting
-/// hints, tips, or helpful suggestions in your presentation.
+/// A styled block for hints.
 ///
 /// # Example
 /// ```typ
-/// #hint[
-///   *Hint – simplifying fractions*
-///   Once `gcd(a,b)` works, you can reduce fractions to lowest terms.
-/// ]
+/// #hint[A helpful tip.]
 /// ```
 #let hint = blocks.hint
 
-/// A styled block for displaying informational content.
-///
-/// This function creates a blue-colored block suitable for highlighting
-/// informational content, facts, or additional details in your presentation.
+/// A styled block for informational content.
 ///
 /// # Example
 /// ```typ
-/// #info[
-///   *Information – Time Complexity*
-///   The algorithm runs in `O(n log n)` time.
-/// ]
+/// #info[A factual note.]
 /// ```
 #let info = blocks.info
 
-/// A styled block for displaying examples.
-///
-/// This function creates a purple-colored block suitable for highlighting
-/// examples, demonstrations, or sample code in your presentation.
+/// A styled block for examples.
 ///
 /// # Example
 /// ```typ
-/// #example[
-///   *Example – Usage*
-///   ```python
-///   result = gcd(48, 18)
-///   ```
-/// ]
+/// #example[A worked example.]
 /// ```
 #let example = blocks.example
 
-/// A styled block for displaying quotations.
-///
-/// This function creates a neutral gray-colored block suitable for displaying
-/// quotes, citations, or referenced text in your presentation.
+/// A styled block for quotations.
 ///
 /// # Example
 /// ```typ
-/// #quote[
-///   "The best way to understand an algorithm is to implement it yourself."
-///   — Computer Science Professor
-/// ]
+/// #quote[A quotation.]
 /// ```
 #let quote = blocks.quote
 
-/// A styled block for displaying success messages.
-///
-/// This function creates a green-colored block suitable for highlighting
-/// successful outcomes, achievements, or positive results in your presentation.
+/// A styled block for success messages.
 ///
 /// # Example
 /// ```typ
-/// #success[
-///   *Success – Implementation Complete*
-///   All test cases pass!
-/// ]
+/// #success[A successful outcome.]
 /// ```
 #let success = blocks.success
 
-/// A styled block for displaying failure messages.
-///
-/// This function creates a red-colored block suitable for highlighting
-/// failures, errors, or issues that need attention in your presentation.
+/// A styled block for failure messages.
 ///
 /// # Example
 /// ```typ
-/// #failure[
-///   *Failure – Test Failed*
-///   The implementation does not handle edge cases correctly.
-/// ]
+/// #failure[An unsuccessful outcome.]
 /// ```
 #let failure = blocks.failure
 
-/// Creates a card: a tinted panel with an accent bar, a title and a body.
+/// A card: a tinted panel with an accent bar, a title and a body.
 ///
-/// Cards are for laying out a slide in pieces rather than running text: a row of
-/// short facts, a comparison, a set of named steps. The panel is tinted with the
-/// theme's `card-background`, and an accent bar is drawn along one edge in the
+/// Cards lay a slide out in pieces rather than running text. The panel is filled
+/// with the theme's `card-background`, and a bar is drawn along one edge in the
 /// accent color.
 ///
 /// # Example
 /// ```typ
-/// #card("Ownership", [
-///   Every value has exactly one owner. A second one is a *move*, not a copy.
-/// ])
+/// #card("Title", [Body text])
 /// ```
-///
-/// A card with a numbered label, as used for a set of steps:
-///
-/// ```typ
-/// #card(
-///   "Borrowing",
-///   [many readers or one writer, but never both at once],
-///   num: "01",
-/// )
-/// ```
-///
-/// The accent bar can sit on any side, or be left out entirely:
-///
-/// ```typ
-/// #card("Formatted", [a bar on the top edge], edge: top)
-/// #card("Plain", [no bar at all], edge: none)
-/// ```
-///
-/// `accent` takes a color or a theme key, so a card can borrow the palette:
-///
-/// ```typ
-/// #card("Careful", [a warning-coloured bar], accent: "blocks.warning-color")
-/// ```
-///
-/// See also [`card-grid`](#card-grid), which lays cards out in a grid.
 ///
 /// # Parameters
 /// - `title` (str, content or none): The card's title.
 /// - `body` (content or none): The card's body.
-/// - `num` (str, content or none): A label set before the title, e.g. `"01"`.
-/// - `accent` (color, string or none): The bar's color, given as a color or as
-///   a theme key. Defaults to the theme's `primary`.
-/// - `edge` (alignment or none, default: `left`): Which side the accent bar is
-///   drawn on — `left`, `right`, `top`, `bottom`, or `none` for no bar.
-/// - `fill` (color, string or none): The card's background, given as a color or
-///   as a theme key. Defaults to the theme's `card-background`.
+/// - `num` (str, content or none): A label set before the title.
+/// - `accent` (color, string or none): The bar's color, as a color or a theme
+///   key. Defaults to the theme's `primary`.
+/// - `edge` (alignment or none, default: `left`): The side the accent bar is
+///   drawn on; `none` draws no bar.
+/// - `fill` (color, string or none): The card's background, as a color or a
+///   theme key. Defaults to the theme's `card-background`.
 /// - `width` (relative, auto or length, default: `100%`): The card's width.
-///   `card-grid` sets this to the column it measured the card at; leave it alone
-///   otherwise.
-/// - `height` (auto or length): The card's height. `card-grid` sets this itself;
-///   leave it alone otherwise.
+/// - `height` (auto or length): The card's height. `card-grid` sets this itself.
 ///
 /// # Returns
 /// A styled box containing the card.
 #let card = cards.card
 
-/// Creates a grid in which every cell is drawn as a card.
+/// A grid whose cells are drawn as cards.
 ///
-/// `card-grid` is to `grid` what a card is to a plain box: the cells are laid
-/// out exactly where `grid` would place them — including through `grid.cell`'s
-/// `colspan`, `rowspan`, `x` and `y` — but each is drawn as a card, with the
-/// accent bar, the tinted background and the equal row heights that cards need.
-///
-/// A cell is written in one of four ways:
-///
-/// - a `(title, body)` pair, the common case;
-/// - a dictionary of the same options `card` takes, with the placement keywords
-///   of `grid.cell` (`colspan`, `rowspan`, `x`, `y`) added;
-/// - `none`, which leaves one slot empty the way a bare `none` does;
-/// - `grid`'s own elements (`grid.cell`, `grid.hline`, `grid.vline`,
-///   `grid.header`, `grid.footer`), which are passed through untouched.
+/// Cells are laid out where `grid` would place them, including `colspan`,
+/// `rowspan`, `x` and `y`, but each is drawn as a card and every card in a row
+/// gets the height of the tallest. A cell is written as a `(title, body)` pair,
+/// a dictionary of `card` options plus the placement keywords, `none` for an
+/// empty slot, or a `grid` element passed through untouched.
 ///
 /// # Example
 /// ```typ
 /// #card-grid(
 ///   columns: 2,
-///   ("Ownership", [every value has exactly one owner]),
-///   ("Borrowing", [many readers, or one writer]),
+///   ("Title", [Body]),
+///   ("Title", [Body]),
 /// )
 /// ```
-///
-/// Set `numbered: true` to number the cards in reading order:
-///
-/// ```typ
-/// #card-grid(
-///   columns: 3,
-///   numbered: true,
-///   ("Ownership", [one owner per value]),
-///   ("Borrowing", [readers or a writer]),
-///   ("Lifetimes", [a reference cannot outlive its subject]),
-/// )
-/// ```
-///
-/// `edge` takes an array the way `grid`'s own `fill` and `align` do — cycled over
-/// the cards in reading order — so a row of cards can differ in where its bar
-/// sits:
-///
-/// ```typ
-/// #card-grid(
-///   columns: 4,
-///   edge: (left, top, top, right),
-///   ("cargo", [build, test, publish]),
-///   ("rustc", [the compiler itself]),
-///   ("clippy", [a linter that does not break the build]),
-///   ("rustfmt", [the formatter]),
-/// )
-/// ```
-///
-/// A dictionary cell can span columns or rows, or name its own coordinates.
-/// `none` leaves a slot empty, and `numbered` and a cycling `edge` count the
-/// cards only, so a hole costs neither a number nor a bar:
-///
-/// ```typ
-/// #card-grid(
-///   columns: 3,
-///   numbered: true,
-///   ("Ownership", [one owner per value]),
-///   (: title: [Widened], body: [spans two], colspan: 2),
-///   ("Left", [row two, first slot]),
-///   none,
-///   ("Right", [row two, third slot]),
-/// )
-/// ```
-///
-/// A cell that names no option of its own inherits the grid's `edge`, `accent`
-/// and `fill`, so a row of identical cards states them once. A [`card`](#card)
-/// given as a cell is only a body to `card-grid`, which draws one of its own
-/// cards around the drawn one — a card inside a grid carries its options on the
-/// cell itself.
-///
-/// Every card in a row is given the height of the tallest card in that row, so a
-/// row lines up along its bottom edge. A card spanning several rows is given the
-/// summed height of those rows, and the rows themselves grow to make that add up.
-///
-/// A passthrough cell — `grid.cell`, `grid.hline`, `grid.vline`, `grid.header`
-/// or `grid.footer` — keeps whatever size the caller drew it at: it is part of
-/// the layout but is not cardified, and it costs neither a number nor an `edge`
-/// slot.
 ///
 /// # Parameters
 /// - `columns` (int or array, default: `2`): Column track sizes, as in `grid`.
 /// - `gutter` (length, default: `card-grid-gutter`): Gap between the columns.
-/// - `row-gutter` (length): Gap between the rows. Defaults to `gutter`.
+/// - `row-gutter` (length): Gap between the rows; defaults to `gutter`.
 /// - `edge` (alignment, none or array): The side the accent bar is drawn on. An
 ///   array is cycled over the cards in reading order.
-/// - `accent` (color, string or none): The bar's color, for cells that do not
-///   set their own.
+/// - `accent` (color, string or none): The bar's color for cells that do not set
+///   their own.
 /// - `numbered` (boolean, default: `false`): Number the cards in reading order,
 ///   starting at `01`.
-/// - `fill` (color, string or none): The card background, as a color or a
-///   theme key, for cells that do not set their own.
-/// - `..cells` (content, array or dictionary): The cells of the grid. A
-///   dictionary cell takes the options `card` does plus `colspan`, `rowspan`,
-///   `x` and `y`.
+/// - `fill` (color, string or none): The card background for cells that do not
+///   set their own.
+/// - `..cells` (content, array or dictionary): The cells of the grid.
 ///
 /// # Returns
 /// A grid whose cells are cards.
 
 #let card-grid = cards.card-grid
 
-/// Resolves a theme against the defaults and returns the complete theme.
+/// Resolves a theme over the defaults and returns the complete theme.
 ///
-/// This is the same resolution `setup-presentation` performs, exposed as a plain
-/// function so document code can get the colors a theme will actually render
-/// with. The result is an ordinary dictionary of plain values, which is what
-/// makes it usable anywhere — including in places that expect a color rather
-/// than content.
-///
-/// Bind it once and read colors off it directly:
+/// The result is an ordinary dictionary of plain values, usable anywhere a
+/// color is expected and with no `context` needed.
 ///
 /// # Example
 /// ```typ
-/// #import "@preview/pepentation:0.3.1": *
-///
 /// #let my-theme = resolve-theme(themes.theme-azure-breeze)
-///
 /// #show: setup-presentation.with(theme: my-theme)
 ///
-/// #let accent = my-theme.primary
-/// #rect(fill: accent, width: 2em)
-///
-/// #text(fill: my-theme.blocks.info-color)[matches the info block]
-/// ```
-///
-/// Keys the theme does not define are dropped, so partial dictionaries are fine:
-///
-/// ```typ
-/// #let my-theme = resolve-theme((
-///   ..themes.theme-azure-breeze,
-///   primary: rgb("#FF0000"),
-/// ))
+/// #rect(fill: my-theme.primary, width: 2em)
 /// ```
 ///
 /// # Parameters
@@ -339,9 +164,9 @@
 
 /// The live state holding the theme the presentation resolved to.
 ///
-/// `setup-presentation` updates this before any document content is laid out.
-/// Reading it requires a `context` block in Typst, so in most cases prefer
-/// `resolve-theme`, or use `active-theme` / `theme-color`, which wrap the read.
+/// `setup-presentation` updates it before any content is laid out. Reading it
+/// requires a `context` block; prefer `resolve-theme` or the `theme-color`,
+/// `theme-text` and `theme-box` helpers.
 ///
 /// # Example
 /// ```typ
@@ -351,19 +176,14 @@
 
 /// Returns the theme the presentation resolved to.
 ///
-/// Useful when you need several colors at once, or a color plus a non-color
-/// token such as `dark` or `section-subtitle-position`.
-///
-/// Typst can only read state inside a `context` block, so this function must be
-/// called from one. If you can bind the theme up front instead, use
-/// `resolve-theme` and read the fields directly — that form needs no `context`.
+/// Requires a `context` block. Prefer `resolve-theme` if the theme can be bound
+/// up front.
 ///
 /// # Example
 /// ```typ
 /// #context {
 ///   let t = active-theme()
 ///   rect(fill: t.primary)
-///   rect(fill: t.secondary)
 /// }
 /// ```
 ///
@@ -373,28 +193,18 @@
 
 /// Returns one color from the theme the presentation resolved to.
 ///
-/// Accepts either a top-level token or a dotted path into `blocks`, and reports
-/// the valid keys if the name is wrong, rather than failing with a bare
-/// "dictionary does not contain key".
-///
-/// Typst can only read state inside a `context` block, so this function must be
-/// called from one. For a color you can hold onto without a `context`, use
-/// `resolve-theme`, or `theme-text` / `theme-box` which supply one for you.
-///
-/// # Parameters
-/// - `key` (string): The token to read, e.g. `"primary"`, `"sub-text-dimmed"`
-///   or `"blocks.info-color"`.
-/// - `fallback` (any, default: `none`): Returned when the token is `none`, which
-///   is how `code-text` means "inherit the surrounding text color".
+/// Accepts a top-level token or a dotted path into `blocks`, and reports the
+/// valid keys if the name is wrong. Requires a `context` block.
 ///
 /// # Example
 /// ```typ
-/// #context rect(fill: theme-color("primary"), width: 2em)
-///
 /// #context rect(fill: theme-color("blocks.warning-color"), width: 2em)
-///
-/// #text(fill: theme-color("main-text"))[...]  // inside a context block
 /// ```
+///
+/// # Parameters
+/// - `key` (string): The token to read, e.g. `"primary"` or
+///   `"blocks.info-color"`.
+/// - `fallback` (any, default: `none`): Returned when the token is `none`.
 ///
 /// # Returns
 /// The color stored under `key`.
@@ -402,42 +212,42 @@
 
 /// Styles text in one of the theme's colors.
 ///
-/// A shorthand for `text(fill: theme-color(key), ..)`, so it works in content
-/// position without wrapping the call site in a `context` block.
-///
-/// # Parameters
-/// - `key` (string): The theme token to color the text with, e.g. `"primary"`
-///   or `"blocks.info-color"`.
-/// - `fallback` (any, default: `none`): Returned when the token is `none`.
-/// - `body` (content): The text to style.
+/// A shorthand for `text(fill: theme-color(key), ..)` that needs no `context`.
 ///
 /// # Example
 /// ```typ
-/// #theme-text("primary")[Section highlight]
-/// #theme-text("blocks.success-color")[Passed]
+/// #theme-text("primary")[Highlighted text]
 /// ```
+///
+/// # Parameters
+/// - `key` (string): The theme token.
+/// - `fallback` (any, default: `none`): Returned when the token is `none`.
+/// - `body` (content): The text to style.
+///
+/// # Returns
+/// The styled text.
 #let theme-text(key, fallback: none, body) = context {
   text(fill: themes.color-at(theme-state.get(), key, fallback: fallback), body)
 }
 
 /// Fills a box with one of the theme's colors.
 ///
-/// The defaults match how the built-in presentation blocks are drawn, so a
-/// `theme-box` with no further arguments reads like one of them.
-///
-/// # Parameters
-/// - `key` (string): The theme token to fill with, e.g. `"primary"` or
-///   `"blocks.quote-color"`.
-/// - `fallback` (any, default: `none`): Returned when the token is `none`.
-/// - `body` (content): The content to place inside the box.
-/// - `radius` (length, default: `1em`): Corner radius, matching presentation blocks.
-/// - `inset` (length, default: `1em`): Padding, matching presentation blocks.
+/// The default radius and inset match the built-in blocks.
 ///
 /// # Example
 /// ```typ
-/// #theme-box("primary", inset: 0.6em)[Callout]
-/// #theme-box("blocks.info-color")[A block-styled note]
+/// #theme-box("primary")[Callout]
 /// ```
+///
+/// # Parameters
+/// - `key` (string): The theme token.
+/// - `fallback` (any, default: `none`): Returned when the token is `none`.
+/// - `radius` (length, default: `1em`): Corner radius.
+/// - `inset` (length, default: `1em`): Padding.
+/// - `body` (content): The content to place inside the box.
+///
+/// # Returns
+/// A box containing the body.
 #let theme-box(
   key,
   fallback: none,
@@ -453,15 +263,7 @@
   )
 }
 
-/// Runs a function with the resolved theme, providing the `context` for you.
-///
-/// The callback receives the theme dictionary, so colors read inside it are
-/// plain values usable in any position. This is the ergonomic form of
-/// `active-theme` for code that needs several colors at once.
-///
-/// # Parameters
-/// - `body` (function): Called with the resolved theme dictionary; its result
-///   is returned.
+/// Runs a function with the resolved theme, supplying the `context`.
 ///
 /// # Example
 /// ```typ
@@ -470,24 +272,24 @@
 ///   #rect(fill: t.blocks.info-color, width: 2em)
 /// ])
 /// ```
-#let with-theme(body) = context body(active-theme())
-
-/// Returns the inline-code background a presentation block uses for its own code.
-///
-/// A derived color rather than a stored token: it is computed from the block's
-/// color and the theme's `dark` flag. Use it to style code that should sit
-/// inside a block of the same type and match it exactly.
-///
-/// Typst can only read state inside a `context` block, so this function must be
-/// called from one.
 ///
 /// # Parameters
-/// - `block-type` (string): The block type, e.g. `"warning"` or `"info"`.
+/// - `body` (function): Called with the resolved theme dictionary.
+#let with-theme(body) = context body(active-theme())
+
+/// Returns the inline-code background a presentation block uses for its own
+/// code.
+///
+/// A derived color computed from the block's color and the theme's `dark` flag.
+/// Requires a `context` block.
 ///
 /// # Example
 /// ```typ
 /// #context rect(fill: block-code-background("info"), width: 2em)
 /// ```
+///
+/// # Parameters
+/// - `block-type` (string): The block type, e.g. `"warning"`.
 ///
 /// # Returns
 /// The background color for inline code inside that block.
@@ -497,13 +299,8 @@
 
 /// Returns the inline-code background a card uses for its own code.
 ///
-/// The counterpart of `block-code-background` for cards: a derived color rather
-/// than a stored token, computed from the theme's `card-background` and its
-/// `dark` flag. A card already draws its code with it, so reach for this only
-/// when styling code that should match a card from the outside.
-///
-/// Typst can only read state inside a `context` block, so this function must be
-/// called from one.
+/// A derived color computed from the theme's `card-background` and `dark` flag.
+/// Requires a `context` block.
 ///
 /// # Example
 /// ```typ
@@ -518,12 +315,7 @@
 
 /// Returns the dimmed color the navigation header draws inactive entries with.
 ///
-/// A derived color rather than a stored token: it is `sub-text` at 50%
-/// transparency. Use it for anything meant to sit alongside the header's
-/// inactive labels.
-///
-/// Typst can only read state inside a `context` block, so this function must be
-/// called from one.
+/// `sub-text` at half transparency. Requires a `context` block.
 ///
 /// # Example
 /// ```typ
@@ -536,18 +328,16 @@
 
 /// Creates a section slide with an optional subtitle.
 ///
-/// This function creates a dedicated section title slide with a title and
-/// optional subtitle. The slide is styled with the primary theme color.
-/// The title will appear in the table of contents.
+/// The title appears in the table of contents and the header.
 ///
 /// # Example
 /// ```typ
-/// #section-slide(title: "Introduction", subtitle: "Overview of the topic")
+/// #section-slide(title: "Section", subtitle: "Subtitle")
 /// ```
 ///
 /// # Parameters
-/// - `title` (string or content): The section title (required).
-/// - `subtitle` (string or content, default: `none`): Optional subtitle displayed below the title.
+/// - `title` (string or content): The section title.
+/// - `subtitle` (string or content, default: `none`): The subtitle.
 #let section-slide(title: none, subtitle: none) = {
   assert(title != none, message: "section-slide requires a title")
   if subtitle != none {
@@ -557,93 +347,36 @@
   }
 }
 
-/// Sets up the presentation with customizable options.
+/// Sets up the presentation.
 ///
-/// This is the main function that configures the entire presentation layout,
-/// including page dimensions, theme colors, headers, footers, and slide structure.
-/// It should be called at the beginning of your document using `#show: setup-presentation.with(...)`.
-///
-/// # Parameters
-/// - `title-slide` (dictionary): Configuration for the title slide.
-///   - `enable` (boolean, default: `false`): Whether to show a title slide.
-///   - `title` (string or none, default: `none`): Full title displayed on title page.
-///   - `authors` (array of strings, default: `()`): Array of author names.
-///   - `institute` (string or none, default: `none`): Institute or organization name.
-///
-/// - `footer` (dictionary): Configuration for the footer on each slide.
-///   - `enable` (boolean, default: `false`): Whether to show footer on slides.
-///   - `title` (string or none, default: `none`): Short title displayed in center of footer.
-///   - `authors` (array of strings, default: `()`): Array of short author names (left side).
-///   - `institute` (string or none, default: `none`): Short institute name (left side).
-///   - `date` (string or content, default: current date): Date displayed (right side).
-///   - `text-size` (length, default: `9pt`): Font size of the names and the title.
-///   - `secondary-size` (length, default: `7.5pt`): Font size of the institute,
-///     the date and the page number, which read as supporting labels.
-///   - `min-text-size` (length, default: `7pt`): Smallest size the text is
-///     shrunk to before it is allowed to wrap onto another row.
-///   - `line-height` (length, default: `13pt`): Height of one footer row. The
-///     colored band is `2 * 2pt + line-height * rows` tall for the rows used.
-///   - `max-lines` (integer, default: `2`): How many rows the footer may use
-///     before compilation fails. The page reserves this much room below the
-///     content for every slide, so a taller footer pushes the body up instead of
-///     covering it. No label is ever cut: if the footer does not fit into
-///     `max-lines` rows, the build fails with a message naming the labels.
-///
-/// - `theme` (dictionary): Color scheme for the presentation.
-///   - `primary` (color, default: `rgb("#003365")`): Primary brand color for headers/footers/titles.
-///   - `secondary` (color, default: `rgb("#00649F")`): Secondary accent color.
-///   - `background` (color, default: `rgb("#FFFFFF")`): Slide background color.
-///   - `main-text` (color, default: `rgb("#000000")`): Body text color.
-///   - `sub-text` (color, default: `rgb("#FFFFFF")`): Text color on dark backgrounds.
-///   - `sub-text-dimmed` (color, default: `rgb("#FFFFFF")`): Dimmed text color.
-///   - `section-subtitle-size` (length, default: `1em`): Font size for section subtitles.
-///   - `section-subtitle-position` (string, default: `"inside"`): Where to display section subtitles. Options: `"inside"` (within title box with separator), `"below"` (below title box).
-///   - `code-background` (color, default: `luma(240)`): Background color for inline code.
-///   - `code-text` (color or none, default: `none`): Text color for inline code.
-///   - `blocks` (dictionary): Block-specific colors.
-///     - `definition-color`, `warning-color`, `remark-color`, `hint-color`
-///     - `info-color`, `example-color`, `quote-color`, `success-color`, `failure-color`
-///
-/// - `height` (length, default: `12cm`): Slide height (aspect ratio fixed at 16:10).
-/// - `table-of-contents` (string, default: `"detailed"`): Style for the table of contents. Options: `"none"`, `"detailed"`, `"simple"`. Use `"none"` to disable the table of contents.
-/// - `header` (boolean, default: `true`): Whether to show the navigation header with progress tracker.
-/// - `tracker` (boolean, default: `true`): Whether to draw the slide progress dots in the navigation header.
-///   With `tracker: false` the header keeps only the section titles. Has no effect when `header` is `false`.
-/// - `locale` (string, default: `"EN"`): Language locale, either `"EN"` or `"RU"`.
-/// - `content` (content): The content of your presentation.
-///
-/// # Slide Structure
-/// The presentation uses standard Typst headings to structure slides:
-/// - Level 1 headings (`= Section`): Creates a dedicated section title slide.
-/// - `#section-slide(title: "Title", subtitle: "Subtitle")`: Creates a section slide with optional subtitle.
-/// - Level 2 headings (`== Slide Title`): Creates a new main slide with title.
-/// - Empty Level 2 headings (`== `): Creates a slide without a title (excluded from ToC).
-/// - Level 3 headings (`=== Subsection`): Creates a slide with title, excluded from ToC.
+/// Call it at the top of the document with `#show: setup-presentation.with(..)`.
 ///
 /// # Example
 /// ```typ
 /// #show: setup-presentation.with(
-///   title-slide: (
-///     enable: true,
-///     title: "My Presentation",
-///     authors: ("John Doe", "Jane Smith"),
-///     institute: "University of Example",
-///   ),
-///   footer: (
-///     enable: true,
-///     title: "Short Title",
-///     authors: ("J. Doe", "J. Smith"),
-///   ),
-///   table-of-contents: "detailed",  // or "simple" or "none"
-///   header: true,
-///   tracker: true,  // or false to show only the section titles
-///   locale: "EN"
+///   title-slide: (enable: true, title: "Title", authors: ("Author",)),
+///   footer: (enable: true, title: "Title"),
 /// )
 ///
-/// = Introduction
-/// == First Slide
-/// Your content here...
+/// = Section
+/// == Slide
 /// ```
+///
+/// # Parameters
+/// - `title-slide` (dictionary): Title-slide configuration: `enable`, `title`,
+///   `authors` and `institute`.
+/// - `footer` (dictionary): Footer configuration: `enable`, `title`, `authors`,
+///   `institute`, `date`, `text-size`, `secondary-size`, `min-text-size`,
+///   `line-height` and `max-lines`.
+/// - `theme` (dictionary): Color scheme, merged over the default theme.
+/// - `height` (length, default: `12cm`): Slide height; the aspect ratio is fixed
+///   at 16:10.
+/// - `table-of-contents` (string, default: `"detailed"`): `"none"`, `"detailed"`
+///   or `"simple"`.
+/// - `header` (boolean, default: `true`): Show the navigation header.
+/// - `tracker` (boolean, default: `true`): Draw the progress dots in the header.
+/// - `locale` (string, default: `"EN"`): `"EN"` or `"RU"`.
+/// - `content` (content): The content of the presentation.
 #let setup-presentation(
   title-slide: none,
   footer: none,
@@ -676,7 +409,6 @@
     line-height: layout.footer-line-height,
     max-lines: layout.footer-max-lines,
   ), footer)
-  // Ensure authors is always an array
   if footer-config.authors == none {
     footer-config.authors = ()
   }
@@ -713,7 +445,6 @@
     margin: (top: 0em, right: page-margin, left: page-margin, bottom: bottom-margin),
     header: none,
     footer: footer-content,
-    // The band is meant to sit on the bottom edge of the page.
     footer-descent: 0pt,
   )
 
@@ -851,7 +582,7 @@ show heading.where(level: 1): it => {
       v(-0.6em)
     }
   }
-  
+
   show heading.where(level: 2): it => render-slide(it.body)
   show heading.where(level: 3): it => render-slide(it.body)
 

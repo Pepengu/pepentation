@@ -12,7 +12,7 @@
 /// Padding between a card's border and its content.
 #let card-inset = (x: 8pt, y: 6pt)
 
-/// Font size of a card's `num` label, which sits slightly above the title.
+/// Font size of a card's `num` label.
 #let card-num-size = 15pt
 
 /// Font size of a card's body text.
@@ -21,23 +21,22 @@
 /// Gap between a `num` label and the title it precedes.
 #let card-num-gap = 5pt
 
-/// Transparency applied to a card's body text, so that the title reads first.
+/// Transparency of a card's body text.
 #let card-body-dim = 25%
 
-/// The edge used when a call does not name one.
+/// The accent-bar edge used when a call does not name one.
 #let card-default-edge = left
 
 /// Default gap between the columns and rows of a `card-grid`.
 #let card-grid-gutter = 10pt
 
-/// Fails unless `edge` is one this module can draw.
-///
-/// Alignment values cannot be tested with `in`, so each side is compared on its
-/// own and the message names the valid ones, rather than leaving the caller with
-/// a bare "expected alignment" from the renderer.
+/// Asserts that `edge` is a side a card can draw, and returns it.
 ///
 /// # Parameters
-/// - `edge` (any): The value passed as an `edge`.
+/// - `edge` (any): The value to check.
+///
+/// # Returns
+/// `edge` unchanged.
 #let check-card-edge(edge) = {
   assert(
     edge == left or edge == right or edge == top or edge == bottom or edge == none,
@@ -49,11 +48,6 @@
 }
 
 /// Returns the stroke dictionary that draws a card's accent bar on `edge`.
-///
-/// The sides of a border live in the dictionary handed to `stroke`, not in its
-/// arguments, so each side has to be spelled out under its own literal key:
-/// building `(edge: …)` names the key `edge`, which no border understands, and
-/// an alignment cannot be used as a key at all. `none` returns no stroke.
 ///
 /// # Parameters
 /// - `edge` (alignment or none): The side to draw the bar on.
@@ -70,12 +64,9 @@
   else { none }
 }
 
-/// Resolves the accent of a card to a color.
+/// Resolves a card's accent to a color.
 ///
-/// `accent` is a color, a theme key such as `"primary"` or `"blocks.info-color"`,
-/// or `none` for the theme's `primary`. A theme key goes through the same lookup
-/// as `theme-color`, so a misspelling reports the valid keys instead of failing
-/// obscurely.
+/// Accepts a color, a theme key, or `none` for the theme's `primary`.
 ///
 /// # Parameters
 /// - `theme` (dictionary): A resolved theme.
@@ -95,30 +86,23 @@
 
 /// Returns an accent adjusted for use as text on a card.
 ///
-/// A dark accent on a dark card disappears, and so does a light one on a light
-/// card: a color that works as a bar is not necessarily legible as a label. The
-/// direction of the fix comes from the theme's `dark` flag, lightening on a dark
-/// theme and darkening on a light one. This applies to an explicitly passed
-/// accent as well, because a caller usually means "this hue" rather than "this
-/// exact value" — and because the package cannot ask which one they meant.
+/// Lightens on a dark theme and darkens on a light one, so the accent stays
+/// legible against the card's background.
 ///
 /// # Parameters
 /// - `theme` (dictionary): A resolved theme.
 /// - `accent` (color): The accent as drawn for the bar.
 ///
 /// # Returns
-/// The accent darkened or lightened for legible text.
+/// The accent adjusted for legible text.
 #let card-accent-text(theme, accent) = {
   if theme.dark { accent.lighten(25%) } else { accent.darken(25%) }
 }
 
-/// Resolves the background of a card to a color.
+/// Resolves a card's background to a fill.
 ///
-/// `fill` is a color, a theme key such as `"toc-background"` or
-/// `"blocks.quote-color"`, or `none` for the theme's `card-background`. A theme
-/// key goes through the same lookup as `theme-color`, so a misspelling reports
-/// the valid keys. Anything else — a gradient, a tiling — is handed back
-/// untouched, because a box takes those too.
+/// Accepts a color, a theme key, or `none` for the theme's `card-background`.
+/// Any other value is returned untouched.
 ///
 /// # Parameters
 /// - `theme` (dictionary): A resolved theme.
@@ -138,19 +122,11 @@
 
 /// Returns the background a card draws its own inline code with.
 ///
-/// A card is a tinted panel, so code left on the theme's `code-background`
-/// disappears into it on a theme whose neutral is close to the code gray. The
-/// chip is derived from the card's own background the way a block derives its
-/// chip from the block color, so the two containers read the same way: lighter
-/// on a dark theme, darker on a light one.
-///
-/// A derived color rather than a stored token: it is computed from
-/// `card-background` and the theme's `dark` flag every time a card renders. It
-/// is exposed through `lib.typ` as `card-code-background` so that code styled
-/// to match a card matches the card exactly.
+/// Derived from the card's background so the code stays visible on a tinted
+/// panel.
 ///
 /// # Parameters
-/// - `theme` (dictionary): A resolved theme dictionary.
+/// - `theme` (dictionary): A resolved theme.
 ///
 /// # Returns
 /// The background color for inline code inside a card.
@@ -158,23 +134,16 @@
   _block-code-background(theme.card-background, theme.dark)
 }
 
-/// Builds the content of a card: an optional label, a title and a body.
-///
-/// The title and the body are separate runs rather than one paragraph so that
-/// they can differ in size and weight. Justification and hyphenation are turned
-/// off for the whole card: a narrow column justified to its full measure opens
-/// visible gaps between words, and hyphenation splits terms like
-/// `borrow checker` across lines.
+/// Builds the content of a card: an optional `num` label, a title and a body.
 ///
 /// # Parameters
-/// - `title` (str, content or none): The card's title, or `none` for none.
-/// - `body` (content or none): The card's body, or `none` for none.
+/// - `title` (str, content or none): The card's title.
+/// - `body` (content or none): The card's body.
 /// - `num` (str, content or none): A label set before the title.
 /// - `accent-text` (color): The color of the `num` label.
-/// - `body-fill` (color): The color of the body text, dimmed relative to the
-///   title so that the title reads first.
-/// - `code-background` (color or none): The chip behind inline code. `none`
-///   leaves the code to the theme's own `code-background`.
+/// - `body-fill` (color): The color of the body text.
+/// - `code-background` (color or none): The chip behind inline code, or `none`
+///   for the theme's own `code-background`.
 ///
 /// # Returns
 /// The styled content of a card.
@@ -226,16 +195,13 @@
 /// # Parameters
 /// - `title` (str, content or none): The card's title.
 /// - `body` (content or none): The card's body.
-/// - `theme` (dictionary): The resolved theme.
+/// - `theme` (dictionary): A resolved theme.
 /// - `num` (str, content or none): A label set before the title.
-/// - `edge` (alignment or none): Which side the accent bar is drawn on.
-/// - `accent` (color, string or none): The bar's color, as a color or a theme
-///   key.
-/// - `fill` (color, string or none): The card's background, as a color or a
-///   theme key.
+/// - `edge` (alignment or none): The side the accent bar is drawn on.
+/// - `accent` (color, string or none): The bar's color.
+/// - `fill` (color, string or none): The card's background.
 /// - `width` (auto or length): The card's width.
-/// - `height` (auto or length): The card's height. `card-grid` sets this to the
-///   height of the tallest card in the row; leave it alone otherwise.
+/// - `height` (auto or length): The card's height.
 ///
 /// # Returns
 /// A styled box containing the card.
@@ -269,29 +235,9 @@
   )
 }
 
-/// Creates a card: a tinted panel with an accent bar, a title and a body.
+/// A card: a tinted panel with an accent bar, a title and a body.
 ///
-/// This is re-exported from `lib.typ` with full documentation.
-/// See `lib.typ` for usage examples.
-///
-/// # Parameters
-/// - `title` (str, content or none): The card's title.
-/// - `body` (content or none): The card's body.
-/// - `num` (str, content or none): A label set before the title, e.g. `"01"`.
-/// - `accent` (color, string or none): The bar's color, given as a color or as
-///   a theme key. Defaults to the theme's `primary`.
-/// - `edge` (alignment or none, default: `left`): Which side the accent bar is
-///   drawn on. `none` draws no bar.
-/// - `fill` (color, string or none): The card's background, given as a color or
-///   as a theme key. Defaults to the theme's `card-background`.
-/// - `width` (relative, auto or length, default: `100%`): The card's width.
-///   `card-grid` sets this to the column it measured the card at; leave it alone
-///   otherwise.
-/// - `height` (auto or length): The card's height. `card-grid` sets this itself;
-///   leave it alone otherwise.
-///
-/// # Returns
-/// A styled box containing the card.
+/// Re-exported from `lib.typ`, which carries the full documentation.
 #let card(
   title,
   body,
@@ -317,8 +263,8 @@
 
 /// Assembles the option dictionary `read-cell` returns for a card cell.
 ///
-/// Internal helper; the parameters are the options `card` itself takes plus the
-/// placement keywords of `grid.cell`, each defaulting to `none`.
+/// The parameters are the options `card` takes plus the placement keywords of
+/// `grid.cell`, each defaulting to `none`.
 #let read-card(
   title,
   body,
@@ -346,31 +292,17 @@
 
 /// Reads one `card-grid` cell apart into the pieces a card is drawn from.
 ///
-/// A cell is written in one of three ways: a `(title, body)` pair, a dictionary
-/// of the same options `card` takes, or plain content standing for a body.
-///
-/// The dictionary form exists because `card-grid` draws every cell itself, at a
-/// width and a height it measured. A cell handed over as a finished `card(…)`
-/// has already been drawn at its natural height, and there is no way to make
-/// that box taller afterwards — so `card-grid` takes options instead, and one
-/// cell in a grid differs from the rest by naming them:
-///
-/// ```typ
-/// #card-grid(columns: 2, edge: top,
-///   (title: [Mixed], body: [this cell sets its own edge], edge: left),
-///   ("Plain", [this cell inherits top from the grid]),
-/// )
-/// ```
+/// A cell is written as a `(title, body)` pair, a dictionary of `card` options,
+/// plain content standing for a body, or a `grid` element passed through.
 ///
 /// # Parameters
 /// - `cell` (content, array or dictionary): The cell as written by the caller.
 ///
 /// # Returns
-/// A dictionary with the keys `kind` (`"skip"`, `"line"`, `"row"` or `"cell"`)
-/// for the cells `card-grid` passes through, and `kind: "card"` with the keys
-/// `title`, `body`, `num`, `edge`, `accent`, `fill`, `colspan`, `rowspan`, `x`
-/// and `y` — each `none` where the cell did not ask for one — for the cells it
-/// draws itself.
+/// A dictionary classifying the cell: `kind` is `"skip"`, `"line"`, `"row"` or
+/// `"cell"` for passthrough cells, or `"card"` with the keys `title`, `body`,
+/// `num`, `edge`, `accent`, `fill`, `colspan`, `rowspan`, `x` and `y` — each
+/// `none` where the cell did not ask for one.
 #let read-cell(cell) = {
   if cell == none {
     (kind: "skip")
@@ -405,26 +337,20 @@
   } else if type(cell) == content and (
     cell.func() == grid.hline or cell.func() == grid.vline
   ) {
-    // A line is not a cell: it takes no slot and does not move the cursor.
     (kind: "line", content: cell)
   } else if type(cell) == content and (
     cell.func() == grid.header or cell.func() == grid.footer
   ) {
-    // A header or a footer spans one whole row of its own.
     (kind: "row", content: cell, header: cell.func() == grid.header)
   } else {
     read-card(none, cell)
   }
 }
 
-/// Fails unless a `card-grid` cell's placement keyword is a plain integer.
-///
-/// The messages name the keyword and the accepted form, so a mistyped
-/// `colspan: [..]` or `x: auto` is rejected where it is written rather than
-/// where the grid breaks.
+/// Asserts that a `card-grid` placement keyword is a plain integer.
 ///
 /// # Parameters
-/// - `owner` (string): The cell option this value came from, e.g. `"colspan"`.
+/// - `owner` (string): The option the value came from, e.g. `"colspan"`.
 /// - `value` (any): The value as written.
 /// - `minimum` (int): The smallest accepted value.
 ///
@@ -442,38 +368,15 @@
   value
 }
 
-/// Returns the cells of a `card-grid` laid out the way `grid` would place them.
-///
-/// This is a replay of the placement rules measured against `grid` itself —
-/// every rule below was pinned by a rendered probe of the plain `grid`:
-///
-/// - A cell with no coordinates goes to the auto cursor, which is the first
-///   position, walking forward row-major, whose whole `colspan` × `rowspan`
-///   extent is free. The cursor then resumes past that extent, wrapping at the
-///   row end.
-/// - A cell giving only `x` scans downward through the rows; one giving only
-///   `y` scans across the columns of that row. In both cases the extent has to
-///   fit somewhere or the scan keeps looking — but the auto cursor is not
-///   moved by an explicit cell. Measured, not assumed.
-/// - A cell giving both coordinates is placed exactly there. `grid` raises its
-///   own error when that position is taken, and so does this replay.
-/// - `grid.header` and `grid.footer` take one whole row each, and the auto
-///   cursor restarts beneath them.
-/// - A skip (`none`) occupies exactly one extent, cursor included, the way
-///   `grid` fills a bare `none`.
-///
-/// A caller's own `grid.cell` states its extent and its coordinates as fields on
-/// the element, and those are read back here; a `grid.hline` or `grid.vline`
-/// takes no slot and does not move the cursor, because it is a line and not a
-/// cell; a `grid.header` or `grid.footer` spans one whole row.
+/// Returns the cells of a `card-grid` laid out the way `grid` places them.
 ///
 /// # Parameters
-/// - `pieces` (array): The cells of the grid, as `read-cell` classified them.
+/// - `pieces` (array): The cells, as `read-cell` classified them.
 /// - `columns` (int): The number of columns.
 ///
 /// # Returns
-/// An array parallel to `pieces`, one entry per piece: `row`, `col`, `colspan`
-/// and `rowspan` of where that cell lands. A line gets a zero extent.
+/// An array parallel to `pieces`, one entry per piece, with the `row`, `col`,
+/// `colspan` and `rowspan` where that cell lands. A line gets a zero extent.
 #let place-cells(pieces, columns) = {
   let occupied = (:)               // row name → the columns that row holds
   let spots = ()
@@ -634,10 +537,8 @@
 
 /// Picks the value of `edge` for the cell at `index`.
 ///
-/// `edge` is either one side, applied to every card, or an array cycled over the
-/// cells in reading order — the same convention `grid` uses for `fill` and
-/// `align`, so `edge: (left, top, top, right)` gives four columns different
-/// sides and then repeats.
+/// `edge` is one side, applied to every card, or an array cycled over the cells
+/// in reading order.
 ///
 /// # Parameters
 /// - `edge` (alignment, none or array): The grid's `edge`.
@@ -655,38 +556,15 @@
 
 /// Turns the `columns` of a `card-grid` into absolute widths.
 ///
-/// The columns have to be resolved by hand rather than left to `grid`, because
-/// every card is measured before the grid is drawn and a measurement needs to
-/// know how wide the card will be. `auto` and `fr` tracks share what is left
-/// after the fixed ones, in the order `grid` itself resolves them.
+/// `auto` and `fr` tracks share what is left after the fixed ones, in the order
+/// `grid` resolves them. `auto` tracks size to the natural widths the caller
+/// passes.
 ///
 /// # Parameters
 /// - `columns` (int or array): The `columns` as passed by the caller.
 /// - `available` (length): The width the grid has to work with.
-/// - `natural` (array): The natural width of each card, needed by `auto` tracks.
-/// - `gutter` (length): The gap between the columns, which has to come out of
-///   `available` before the tracks are shared out.
-///
-/// # Returns
-/// An array of lengths, one per column.
-/// Turns the `columns` of a `card-grid` into absolute widths.
-///
-/// The columns have to be resolved by hand rather than left to `grid`, because
-/// every cell is measured before the grid is drawn and a measurement has to know
-/// how wide the cell will be. `auto` and `fr` tracks share what is left after
-/// the fixed ones, in the order `grid` itself resolves them.
-///
-/// Auto tracks take their per-track natural widths from the caller, which sizes
-/// them off the cells that belong to that track. A cell spanning several tracks
-/// shares out its natural width across those tracks, the same way `grid` sizes
-/// an `auto` track from what any one of the cells inside it needs.
-///
-/// # Parameters
-/// - `columns` (int or array): The `columns` as passed by the caller.
-/// - `available` (length): The width the grid has to work with.
-/// - `natural` (array): The per-track natural width, as computed by the caller.
-/// - `gutter` (length): The gap between the columns, which has to come out of
-///   `available` before the tracks are shared out.
+/// - `natural` (array): The per-track natural width.
+/// - `gutter` (length): The gap between the columns.
 ///
 /// # Returns
 /// An array of lengths, one per column.
@@ -729,56 +607,9 @@
   })
 }
 
-/// Creates a grid in which every cell is drawn as a card.
+/// A grid whose cells are drawn as cards.
 ///
-/// `card-grid` is to `grid` what a card is to a plain box: the cells are laid out
-/// exactly where `grid` would place them — including through `grid.cell`'s
-/// `colspan`, `rowspan`, `x` and `y` — but each is drawn as a card, with the
-/// accent bar, the tinted background and the equal row heights that cards need.
-///
-/// A cell is written in one of four ways:
-///
-/// - a `(title, body)` pair, the common case;
-/// - a dictionary of the same options `card` takes, with the placement
-///   keywords of `grid.cell` (`colspan`, `rowspan`, `x`, `y`) added;
-/// - `none`, which leaves one slot empty the way a bare `none` does;
-/// - `grid`'s own elements (`grid.cell`, `grid.hline`, `grid.vline`,
-///   `grid.header`, `grid.footer`), which are passed through untouched.
-///
-/// A cell that names no option of its own inherits the grid's `edge`, `accent`
-/// and `fill`, so a row of identical cards states them once. A passthrough cell
-/// keeps whatever size the caller drew it at — it is part of the layout but is
-/// not cardified.
-///
-/// Every card in a row is given the height of the tallest card in that row, so a
-/// row lines up along its bottom edge. The height is measured and then set
-/// explicitly, because the obvious alternative — `height: 100%` — resolves
-/// against the space left on the page rather than against the row: the cards
-/// grow to fill the rest of the slide and push everything after them onto the
-/// next page. A card spanning several rows is given the summed height of those
-/// rows; the row heights themselves are grown to make that add up, which is
-/// what makes a rowspan card possible rather than clipped.
-///
-/// Numbering and `edge` cycling see only the cards, in reading order (row by
-/// row, left to right after placement): a skipped slot costs no number and no
-/// bar pattern, and neither does a passthrough cell.
-///
-/// # Parameters
-/// - `columns` (int or array, default: `2`): Column track sizes, as in `grid`.
-/// - `gutter` (length, default: `card-grid-gutter`): Gap between the columns.
-/// - `row-gutter` (length): Gap between the rows. Defaults to `gutter`.
-/// - `edge` (alignment, none or array): The side the accent bar is drawn on. An
-///   array is cycled over the cards in reading order.
-/// - `accent` (color, string or none): The bar's color, for cells that do not
-///   set their own.
-/// - `numbered` (boolean, default: `false`): Number the cards in reading order,
-///   starting at `01`.
-/// - `fill` (color, string or none): The card background, as a color or a
-///   theme key, for cells that do not set their own.
-/// - `..cells` (content, array or dictionary): The cells of the grid.
-///
-/// # Returns
-/// A grid whose cells are cards.
+/// Re-exported from `lib.typ`, which carries the full documentation.
 #let card-grid(
   columns: 2,
   gutter: card-grid-gutter,
@@ -836,7 +667,6 @@
 
   let widths = track-widths(columns, size.width, natural-track, gutter)
 
-  // A card drawn across several columns is wider than any one of them.
   let span-width = spot => {
     let w = 0pt
     for c in range(spot.col, spot.col + spot.colspan) {
@@ -881,7 +711,6 @@
     }
   }
 
-  // Rowspan cards: distribute the missing part into the lower rows they span.
   let row-gutter-final = if row-gutter != none { row-gutter } else { gutter }
   for round in range(4) {
     let grown = false
@@ -934,7 +763,6 @@
     if not placed { next.push(pair) }
     ordered = next
   }
-  // slot lookup is a dictionary: which numbered slot does cell@index get
   let slot-of = ordered.enumerate().map(((slot, pair)) => (
     str(pair.at(0)): slot + 1,
   )).fold((:), (acc, entry) => acc + entry)
@@ -1008,7 +836,6 @@
       height: height,
     )
     if has-line {
-      // Flow placement, keeping only coordinates the caller asked for.
       if piece.x != none or piece.y != none {
         grid.cell(..(x: piece.x, y: piece.y).filter((k, v) => v != none),
           colspan: spot.colspan, rowspan: spot.rowspan)[#card]

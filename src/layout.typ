@@ -1,12 +1,9 @@
 #import "utils.typ"
 
-/// Font size of the header titles.
+/// Font size of header titles.
 ///
-/// The header sets every section title at this size instead of shrinking them to
-/// fit their columns, the way the footer keeps its labels at their configured
-/// size: a navigation label that grows with the deck is harder to scan than one
-/// that stays put. A title that does not fit its column wraps into
-/// `header-max-title-lines` lines and is then truncated with `…`.
+/// Titles are never shrunk to fit their columns: one that does not fit wraps
+/// into `header-max-title-lines` lines and is then truncated.
 #let header-title-size = 9pt
 
 /// Maximum number of lines a header title may occupy.
@@ -21,18 +18,10 @@
 /// Gap between two neighbouring header columns.
 #let header-cell-gutter = 0.3cm
 
-/// Builds text with the properties the header is rendered with.
+/// Builds text with the properties the header is rendered and measured with.
 ///
-/// The properties have to be spelled out on every call: `set text` inside a
-/// `context` block does not apply to `measure` calls made in the same block,
-/// and the header is built inside a heading show rule, whose ambient text is
-/// bold and larger than the header itself. Measuring against that ambient
-/// makes every title look too wide, so the tracker wraps early and the titles
-/// shrink further than necessary.
-///
-/// The text is also set ragged right and without hyphenation, because a header
-/// title is a label in a narrow column: justifying it would stretch the gaps and
-/// hyphenating it would break the words.
+/// The size and fill are stated on every call so that measurement agrees with
+/// what is drawn; the text is ragged right and never hyphenated.
 ///
 /// # Parameters
 /// - `size` (length): Font size of the text.
@@ -50,11 +39,7 @@
   text(size: size, weight: "regular", fill: fill, hyphenate: false, body)
 }
 
-/// Measures the width of every glyph used by the header at a given size.
-///
-/// The glyphs are passed to `text` as strings on purpose: the same characters
-/// written as markup literals measure up to three times too wide, which would
-/// make the tracker wrap long before it runs out of room.
+/// Measures the advance width of every tracker glyph at a given size.
 ///
 /// # Parameters
 /// - `size` (length): Font size to measure at.
@@ -70,9 +55,8 @@
 
 /// Greedily packs tracker glyphs into rows of at most `available-width`.
 ///
-/// Every glyph is measured individually, because the three tracker glyphs do
-/// not necessarily share the same advance width. `reserve` is left free at the
-/// end of every row, which guarantees that a trailing `…` fits on the last row.
+/// `reserve` is left free at the end of every row, so a trailing `…` always
+/// fits on the last row.
 ///
 /// # Parameters
 /// - `dots` (array): Glyph strings to pack.
@@ -81,7 +65,7 @@
 /// - `reserve` (length): Width to keep free at the end of every row.
 ///
 /// # Returns
-/// An array of rows, each row being an array of glyphs.
+/// An array of rows, each being an array of glyphs.
 #let pack-rows(dots, widths, available-width, reserve) = {
   let rows = ()
   let row = ()
@@ -102,19 +86,12 @@
 
 /// Builds the slide tracker of a single header cell.
 ///
-/// Normally there is exactly one glyph per slide, but the height of the header
-/// must not grow with the length of a talk. At most `max-rows` rows are drawn:
-/// - If everything fits, one glyph per slide is used.
-/// - If at most `hide-limit` of the slides do not fit, the rows are filled and
-///   a dimmed `…` marks the omitted slides.
-/// - Otherwise the slides are grouped into runs of `ceil(n / max-rows)` slides
-///   and one glyph is drawn per run: `•` for a run in the past, `●` for the run
-///   containing the current slide, `◦` for a run in the future.
+/// Normally there is one glyph per slide. To keep the header height bounded, at
+/// most `max-rows` rows are drawn: if at most `hide-limit` of the slides do not
+/// fit, a dimmed `…` marks the omitted ones; otherwise the slides are grouped
+/// into equal runs with one glyph per run.
 ///
-/// `dots` has to be in presentation order and holds at most one `●`, that is
-/// `•* ●? ◦*`. Both compaction steps rely on it: the space reserved for the `…`
-/// only covers replacing a `•` with the wider `●`, and a run is in the past
-/// exactly when it starts with a `•`.
+/// `dots` is in presentation order and holds at most one `●`.
 ///
 /// # Parameters
 /// - `dots` (array): Glyph strings, in presentation order.
@@ -124,7 +101,7 @@
 /// - `hide-limit` (float): Maximum share of slides hidden behind `…`.
 ///
 /// # Returns
-/// An array of rows, each row being an array of glyphs.
+/// An array of rows, each being an array of glyphs.
 #let render-tracker(dots, widths, available-width, max-rows, hide-limit) = {
   if dots.len() == 0 { return () }
 
@@ -185,40 +162,58 @@
   pack-rows(glyphs, widths, available-width, 0pt)
 }
 
-/// Returns the height of a block of `lines` lines of text at a given size.
+/// Returns the height of a text block of `lines` lines at a given size.
 ///
-/// `build` is the function that renders the text being measured, so that
-/// measurement and rendering agree on size, weight, and hyphenation.
+/// `build` renders the measured text, so measurement and rendering agree.
+///
+/// # Parameters
+/// - `size` (length): Font size to measure at.
+/// - `lines` (integer): Number of lines.
+/// - `build` (function, default: `header-text`): Renders the measured text.
+///
+/// # Returns
+/// The height of the block.
 #let line-budget(size, lines, build: header-text) = {
   let body = [x]
   for _ in range(1, lines) { body += [#linebreak()y] }
   measure(box(width: 10000cm, build(size: size, body))).height
 }
 
-/// Returns the height of a title once it is wrapped into `max-width`.
+/// Returns the height of a title wrapped into `max-width`.
+///
+/// # Parameters
+/// - `title` (str): The title to measure.
+/// - `size` (length): Font size of the title.
+/// - `max-width` (length): Maximum width of a line.
+/// - `build` (function, default: `header-text`): Renders the measured text.
+///
+/// # Returns
+/// The height of the wrapped title.
 #let title-height(title, size, max-width, build: header-text) = {
   measure(box(width: max-width, build(size: size)[#title])).height
 }
 
-/// Returns the width of a title if it is not wrapped at all.
+/// Returns the width of `title` when it is not wrapped.
+///
+/// # Parameters
+/// - `title` (str): The title to measure.
+/// - `size` (length): Font size of the title.
+/// - `build` (function, default: `header-text`): Renders the measured text.
+///
+/// # Returns
+/// The width of the title.
 #let title-width(title, size, build: header-text) = measure(build(size: size)[#title]).width
 
 /// Checks whether a title fits into `max-lines` lines of `max-width`.
-///
-/// Both the width and the height have to be checked: a title that cannot be
-/// broken (a single long word) keeps the height of a single line while it
-/// overflows horizontally, and a title that wraps badly can need more lines
-/// than its width suggests.
 ///
 /// # Parameters
 /// - `title` (str): The title to check.
 /// - `size` (length): Font size of the title.
 /// - `max-width` (length): Width of a single line.
 /// - `max-lines` (integer): Maximum number of lines.
-/// - `budget` (length or none, default: `none`): The height that `max-lines`
-///   lines of text occupy, if it has already been measured for `size`.
-/// - `build` (function): Function that renders the text being measured,
-///   `header-text` by default.
+/// - `budget` (length or none, default: `none`): The height of `max-lines`
+///   lines, if already measured.
+/// - `build` (function, default: `header-text`): Renders the measured text.
 ///
 /// # Returns
 /// `true` if the title fits.
@@ -231,26 +226,14 @@
 
 /// Returns the number of lines the tallest of `titles` needs at a given size.
 ///
-/// The result is the maximum over all titles, not the count of any one of them:
-/// every cell shares a single title box, so a cell whose title needs fewer lines
-/// leaves the rest of the box empty rather than lifting its tracker out of line
-/// with the trackers next to it.
-///
-/// A title that needs more than `max-lines` lines does not raise the result
-/// either. This is where the header and the footer part ways: `footer-rows`
-/// answers `none` for a label it cannot fit, so that the footer shrinks and
-/// finally fails the build instead of dropping text, while the header answers
-/// `max-lines` and lets its caller truncate the title, because a section name
-/// cut short with an ellipsis is a worse header than a lost author name is a
-/// footer.
+/// The result is the maximum over all titles, and never more than `max-lines`.
 ///
 /// # Parameters
 /// - `titles` (array): Titles to fit.
 /// - `size` (length): Font size to measure at.
 /// - `max-width` (length): Width of a single line.
-/// - `max-lines` (integer): Largest row count that is still of interest.
-/// - `build` (function): Function that renders the text being measured,
-///   `header-text` by default.
+/// - `max-lines` (integer): Largest row count of interest.
+/// - `build` (function, default: `header-text`): Renders the measured text.
 ///
 /// # Returns
 /// The number of lines, between `1` and `max-lines`.
@@ -272,6 +255,15 @@
 }
 
 /// Truncates a title to the longest prefix that still fits, adding `…`.
+///
+/// # Parameters
+/// - `title` (str): The title to truncate.
+/// - `size` (length): Font size of the title.
+/// - `max-width` (length): Width of a single line.
+/// - `max-lines` (integer): Maximum number of lines.
+///
+/// # Returns
+/// The truncated title.
 #let truncate-title(title, size, max-width, max-lines) = {
   let clusters = title.clusters()
   let low = 0
@@ -288,48 +280,30 @@
   clusters.slice(0, low).join("", default: "") + "…"
 }
 
-/// The dimmed text color the navigation header draws every section but the
-/// current one with.
-///
-/// A section that has already been passed is dimmed exactly like one that has
-/// not been reached yet, so within the non-current sections the progress dots
-/// are the only cue telling the two apart.
-///
-/// This is a derived color rather than a stored token. It is exposed through
-/// `lib.typ` as `header-dim-color` so that anything meant to sit alongside the
-/// header's dimmed labels matches them exactly.
-#let header-dim-color(theme) = theme.sub-text.rgb().transparentize(50%)
-
-/// Renders the navigation header with section titles and progress tracker.
-///
-/// The header displays:
-/// - Section titles (from level 1 headings), all set at `header-title-size`, so
-///   that the labels stay the same size from slide to slide. A title that does
-///   not fit its column wraps into at most `header-max-title-lines` lines, and
-///   only a title that overflows even those is truncated with `…`. Every title
-///   and tracker is aligned to the left of its own column, and neighbouring
-///   columns are separated by a gutter, so the header reads as one list from the
-///   left margin onwards. Only the section holding the current slide is
-///   highlighted; every other section is dimmed with `header-dim-color`,
-///   whether it has been passed or not.
-/// - Progress indicators showing one glyph per slide:
-///   - `•` for completed slides
-///   - `●` for the current slide
-///   - `◦` for upcoming slides
-///   The tracker is measured instead of guessed, and its height is capped, so
-///   that it never pushes the slide content down, no matter how long the talk
-///   is (see `render-tracker`). It is also optional: with `tracker: false` the
-///   header keeps the section titles alone.
+/// Returns the dimmed color the navigation header draws non-current sections in.
 ///
 /// # Parameters
-/// - `theme` (dictionary): Theme configuration containing color settings.
-/// - `width` (length): Width available to the header, excluding page margins.
-/// - `tracker` (boolean): Whether to draw the slide progress dots. The section
-///   titles, and the column layout they are fitted into, are the same either
-///   way, so hiding the dots does not rescale the titles.
+/// - `theme` (dictionary): A resolved theme.
 ///
 /// # Returns
-/// A content block containing the rendered header with navigation.
+/// The dimmed header text color.
+#let header-dim-color(theme) = theme.sub-text.rgb().transparentize(50%)
+
+/// Renders the navigation header: one title column per section, plus a progress
+/// tracker.
+///
+/// Titles are set at `header-title-size`, aligned left in their columns, and
+/// only the current section is highlighted; the others are dimmed with
+/// `header-dim-color`. The tracker's height is bounded (see `render-tracker`),
+/// and it is optional.
+///
+/// # Parameters
+/// - `theme` (dictionary): Theme configuration.
+/// - `width` (length): Width available to the header, excluding page margins.
+/// - `tracker` (boolean, default: `true`): Whether to draw the progress dots.
+///
+/// # Returns
+/// The rendered header.
 #let create-header(theme, width, tracker: true) = {
   context {
     set text(size: header-title-size, weight: "regular")
@@ -379,7 +353,6 @@
       sections.push((
         title: section-title,
         dots: dots,
-        // The last section runs to the end of the deck.
         current: section-start <= current-slide-idx,
       ))
     }
@@ -468,15 +441,10 @@
   }
 }
 
-/// Font size the primary footer text -- the author names and the title -- starts
-/// out at.
+/// Font size of the primary footer text: the author names and the title.
 #let footer-text-size = 9pt
 
-/// Font size the secondary footer text starts out at: the institute, the date
-/// and the page number.
-///
-/// These labels are supporting ones, so they are set a step below the names and
-/// the title and keep the band from reading as one undifferentiated strip.
+/// Font size of the secondary footer text: the institute, date and page number.
 #let footer-secondary-size = 7.5pt
 
 /// Lower bound for the automatic shrinking of the footer text.
@@ -484,11 +452,7 @@
 
 /// Height reserved for one row of footer text.
 ///
-/// A band of `rows` rows is `footer-band-height(rows)` tall, and the page
-/// reserves the same height for the `footer-max-lines` rows a footer is allowed
-/// to grow to (see `footer-reserved-height`). One row has to cover one line of
-/// text at `text-size`: a `text-size` far above it fails the build instead of
-/// drawing outside the band.
+/// A band of `rows` rows is `footer-band-height(rows)` tall.
 #let footer-line-height = 13pt
 
 /// Vertical padding of the footer band, above and below its text.
@@ -496,12 +460,8 @@
 
 /// Maximum number of rows the footer band may grow to.
 ///
-/// Nothing is truncated to stay within it: a footer that needs more rows than
-/// this fails the build instead, see `footer-layout`. Two rows cover the usual
-/// footers -- a couple of author names next to a short institute, or a spelled
-/// out institute that wraps beside a single name -- and the page reserves the
-/// height of both even for a footer that needs one, which it cannot avoid: a
-/// page margin cannot depend on measured text.
+/// A footer that needs more rows fails the build rather than truncating (see
+/// `footer-layout`).
 #let footer-max-lines = 2
 
 /// Distance between the footer band and the slide content.
@@ -510,38 +470,25 @@
 /// Horizontal padding inside a single footer block.
 #let footer-cell-padding = 6pt
 
-/// Width shares of the three footer blocks: the names with the institute, the
-/// title, and the date with the page number.
-///
-/// The left block is the widest because it carries two labels and one of them,
-/// the institute, is routinely a spelled out name; the title is centred in the
-/// middle, so its share only has to hold it; the right block holds the date and
-/// the number, which are the shortest labels of the three.
+/// Width shares of the three footer blocks: names with institute, title, and
+/// date with page number.
 #let footer-block-shares = (0.4, 0.35, 0.25)
 
-/// Returns the width the text of each footer block has.
+/// Returns the text width of each footer block.
 ///
-/// A block keeps `footer-cell-padding` free on both sides, so its share of the
-/// page is what is left after that. The blocks are measured against these widths
-/// and rendered with them, so the row counts a plan reports describe what is
-/// actually drawn.
+/// Each block keeps `footer-cell-padding` free on both sides.
 ///
 /// # Parameters
 /// - `page-width` (length): The width of the page.
 ///
 /// # Returns
-/// An array of the three text widths, in the order the blocks are drawn in.
+/// The three text widths, in the order the blocks are drawn.
 #let footer-block-widths(page-width) = {
   let padding = footer-cell-padding
   footer-block-shares.map(share => page-width * share - padding * 2)
 }
 
-/// Builds text with the properties the footer is rendered with.
-///
-/// The size and the weight have to be spelled out on every call, for the same
-/// reason as in `header-text`: the footer is rendered with the body text in
-/// scope, so every `measure` call in `footer-layout` has to state its own size
-/// to agree with what is rendered.
+/// Builds text with the properties the footer is rendered and measured with.
 ///
 /// # Parameters
 /// - `size` (length): Font size of the text.
@@ -551,31 +498,23 @@
 /// # Returns
 /// A content block with the requested text.
 #let footer-text(size: footer-text-size, fill: black, body) = {
-  // The footer is a strip of short labels, so the text is set ragged right and
-  // never hyphenated: justification would stretch the gaps of a name list and
-  // hyphenation would break it.
   set par(justify: false)
   text(size: size, weight: "regular", fill: fill, hyphenate: false, body)
 }
 
 /// Returns the number of rows a label needs inside a column of `row-width`.
 ///
-/// The label is wrapped the way it is rendered, so the row count follows from
-/// measurement instead of from its length.
-///
 /// # Parameters
 /// - `label` (str): The label to measure.
 /// - `size` (length): Font size to measure at.
 /// - `row-width` (length): Width of a single row.
-/// - `max-lines` (integer): Largest row count that is still of interest.
+/// - `max-lines` (integer): Largest row count of interest.
 ///
 /// # Returns
-/// The number of rows, `0` for an empty label, or `none` if the label needs
-/// more than `max-lines` rows.
+/// The number of rows, `0` for an empty label, or `none` if it needs more than
+/// `max-lines` rows.
 #let footer-rows(label, size, row-width, max-lines) = {
   if label.len() == 0 { return 0 }
-  // Every candidate is measured against its own row budget: the budget of
-  // `max-lines` rows would let a label of two rows pass as one.
   for rows in range(1, max-lines + 1) {
     if title-fits(label, size, row-width, rows, build: footer-text) {
       return rows
@@ -586,13 +525,9 @@
 
 /// Returns the height of a footer band of `rows` rows.
 ///
-/// The band also has to be tall enough for the text it holds, so
-/// `footer-layout` raises this to the measured height of its labels and then
-/// checks the result against the reserved height.
-///
 /// # Parameters
-/// - `rows` (integer): Number of rows of the band.
-/// - `line-height` (length): Height reserved for a single row.
+/// - `rows` (integer): Number of rows in the band.
+/// - `line-height` (length, default: `footer-line-height`): Height of one row.
 ///
 /// # Returns
 /// The height of the band.
@@ -600,18 +535,12 @@
 
 /// Returns the height the page has to reserve for the footer.
 ///
-/// The reservation cannot follow the band. A page margin has to be a length, and
-/// `set page` rejects a length that depends on measured text, while Typst does
-/// not shrink the body area when a footer outgrows its margin either: the footer
-/// just overlaps the body, covering slide content instead of pushing it up.
-///
-/// So the reservation is the height of the tallest band the configuration allows,
-/// `max-lines` rows of `line-height`, and the band of a deck whose footer needs
-/// fewer rows is that much shorter. The height a band leaves unused shows as
-/// empty page background between it and the slide content.
+/// The reservation is the height of the tallest allowed band (`max-lines` rows),
+/// not of the band a particular deck needs, because a page margin cannot depend
+/// on measured text.
 ///
 /// # Parameters
-/// - `footer` (dictionary): Footer configuration dictionary.
+/// - `footer` (dictionary): Footer configuration.
 ///
 /// # Returns
 /// The reserved height, or `0pt` if the footer is disabled.
@@ -623,37 +552,21 @@
   )
 }
 
-/// Decides how the footer looks: at which size each of its labels is set, how
-/// many rows the band has, and where the left block splits into its two columns.
+/// Decides the footer's appearance: the size of each label, the number of rows,
+/// and where the left block splits into its two columns.
 ///
-/// The text is shrunk first, from `text-size` and `secondary-size` down to
-/// `min-text-size` in half point steps, and only then wrapped into several rows,
-/// so that a long author list gets a slightly smaller font instead of a taller
-/// band.
-///
-/// The left block holds the authors at its left edge and the institute flush
-/// right, and both may use up to `max-lines` rows. Which of the two is measured
-/// at its natural width is decided by trying both splits, because a spelled out
-/// institute is sometimes wider than the whole block: it then takes the width
-/// the names leave over and wraps beside them.
-///
-/// Nothing is truncated. A footer that does not fit into `max-lines` rows even at
-/// `min-text-size` fails the build, because both alternatives lose information
-/// silently: an ellipsis hides the end of an author list, and a band taller than
-/// the reservation covers slide content.
+/// Text is shrunk from `text-size` and `secondary-size` down to `min-text-size`
+/// in half-point steps, and only then wrapped, so a long label gets a smaller
+/// font before a taller band. A footer that does not fit into `max-lines` rows
+/// even at `min-text-size` fails the build; nothing is truncated.
 ///
 /// # Parameters
-/// - `footer` (dictionary): Footer configuration with `authors`, `institute`,
-///   `title`, `date`, and the `text-size`, `secondary-size`, `min-text-size`,
-///   `line-height`, and `max-lines` overrides.
+/// - `footer` (dictionary): Footer configuration.
 /// - `page-width` (length): The width of the page.
 ///
 /// # Returns
-/// A dictionary describing the footer: the `size` of its primary text and the
-/// `secondary-size` of the institute, date and page number, the `rows` of its
-/// band and its resulting `band-height`, the `names-width`, `institute-width`
-/// and `number-width` its columns are split at, and the exact `names`,
-/// `institute`, `title`, `date`, and `page` labels that are drawn.
+/// A dictionary describing the footer: the primary and secondary `size`, the
+/// `rows` and `band-height`, the column widths, and the exact labels to draw.
 #let footer-layout(footer, page-width) = {
   let size-max = footer.at("text-size", default: footer-text-size)
   let secondary-max = footer.at("secondary-size", default: footer-secondary-size)
@@ -843,28 +756,18 @@
 
 /// Renders the presentation footer as a band of three blocks.
 ///
-/// The footer displays:
-/// - Left block: Authors at its left edge, institute flush right
-/// - Center block: Short presentation title
-/// - Right block: Date and page number
-///
-/// How tall the band is, at which size each label is set, and where the left
-/// block splits are all decided by `footer-layout`, which measures the labels;
-/// this only draws the plan that returns. The band therefore grows with its
-/// content instead of clipping it, and how many rows it uses is always known
-/// before the page reserves room for it.
+/// The left block holds the authors and institute, the centre the title, and the
+/// right the date and page number. The band's size and row count come from
+/// `footer-layout`; it is as wide as the page, so the caller centres it to reach
+/// both page edges.
 ///
 /// # Parameters
-/// - `footer` (dictionary): Footer configuration with `enable`, `title`,
-///   `authors`, `institute`, and `date`.
-/// - `theme` (dictionary): Theme configuration containing color settings.
+/// - `footer` (dictionary): Footer configuration.
+/// - `theme` (dictionary): Theme configuration.
 /// - `page-width` (length): The width of the page.
 ///
-/// The band is as wide as the page, so it has to be centred by the caller to
-/// reach both page edges, which lines it up with the navigation header.
-///
 /// # Returns
-/// A content block containing the rendered footer, or empty content if footer is disabled.
+/// The rendered footer, or nothing if the footer is disabled.
 #let create-footer(footer, theme, page-width) = {
   if not footer.enable { return }
 
