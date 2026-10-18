@@ -39,6 +39,28 @@
   text(size: size, weight: "regular", fill: fill, hyphenate: false, body)
 }
 
+/// Renders one tracker row, linking each glyph to the slide it stands for.
+///
+/// A glyph without a location is drawn plain: the collapsed glyphs of an
+/// overflowing tracker represent runs of slides rather than one each, so they
+/// carry no target.
+///
+/// # Parameters
+/// - `row` (array): Dot records, as returned by `render-tracker`.
+/// - `color` (color): Fill of the glyphs.
+///
+/// # Returns
+/// The rendered row.
+#let tracker-row(row, color) = {
+  // One `header-text` call for the whole row. Every call carries its own `set
+  // par` scope, so calling it once per glyph would render each on its own line.
+  header-text(fill: color)[
+    #row.fold([], (acc, dot) => {
+      acc + (if dot.location == none { [#dot.glyph] } else { link(dot.location)[#dot.glyph] })
+    })
+  ]
+}
+
 /// Measures the advance width of every tracker glyph at a given size.
 ///
 /// # Parameters
@@ -59,19 +81,19 @@
 /// fits on the last row.
 ///
 /// # Parameters
-/// - `dots` (array): Glyph strings to pack.
+/// - `dots` (array): Dot records to pack, each with a `glyph` and a `location`.
 /// - `widths` (dictionary): Glyph widths as returned by `glyph-widths`.
 /// - `available-width` (length): Width of a single row.
 /// - `reserve` (length): Width to keep free at the end of every row.
 ///
 /// # Returns
-/// An array of rows, each being an array of glyphs.
+/// An array of rows, each being an array of dot records.
 #let pack-rows(dots, widths, available-width, reserve) = {
   let rows = ()
   let row = ()
   let used = reserve
   for dot in dots {
-    let width = widths.at(dot, default: available-width)
+    let width = widths.at(dot.glyph, default: available-width)
     if row.len() > 0 and used + width > available-width {
       rows.push(row)
       row = ()
@@ -94,19 +116,26 @@
 /// `dots` is in presentation order and holds at most one `●`.
 ///
 /// # Parameters
-/// - `dots` (array): Glyph strings, in presentation order.
+/// - `dots` (array): Dot records with a `glyph` and a `location`, in
+///   presentation order.
 /// - `widths` (dictionary): Glyph widths as returned by `glyph-widths`.
 /// - `available-width` (length): Width of a single row.
 /// - `max-rows` (integer): Maximum number of rows.
 /// - `hide-limit` (float): Maximum share of slides hidden behind `…`.
 ///
 /// # Returns
-/// An array of rows, each being an array of glyphs.
+/// An array of rows, each being an array of dot records. Only the plain
+/// one-glyph-per-slide rows keep their `location`; the collapsed glyphs of an
+/// overflowing tracker are returned without one.
 #let render-tracker(dots, widths, available-width, max-rows, hide-limit) = {
   if dots.len() == 0 { return () }
 
   let rows = pack-rows(dots, widths, available-width, 0pt)
   if rows.len() <= max-rows { return rows }
+
+  // From here on the tracker collapses glyphs, so a glyph no longer stands for
+  // a single slide. Dropping the targets draws those glyphs plain.
+  let dots = dots.map(d => (glyph: d.glyph, location: none))
 
   // Fill `max-rows` rows, leaving room on the last one for a trailing ellipsis
   // and for the slightly wider marker of the current slide.
@@ -119,7 +148,7 @@
     let candidate = pack-rows(dots.slice(0, keep), widths, available-width, 0pt)
     if candidate.len() > max-rows { break }
     let used = 0pt
-    for dot in candidate.last() { used += widths.at(dot) }
+    for dot in candidate.last() { used += widths.at(dot.glyph) }
     if used + ellipsis + marker <= available-width {
       filled = candidate
       break
@@ -131,15 +160,15 @@
   for row in filled { shown += row.len() }
   let hidden = dots.len() - shown
   if shown > 0 and hidden <= dots.len() * hide-limit {
-    if not filled.flatten().contains("●") {
+    if not filled.flatten().any(d => d.glyph == "●") {
       // The current slide did not fit into the shown part, so the last shown
       // dot takes its place instead of hiding the position altogether.
       let last = filled.last()
       let patched = last.slice(0, last.len() - 1)
-      patched.push("●")
+      patched.push((glyph: "●", location: none))
       filled = filled.slice(0, filled.len() - 1) + (patched,)
     }
-    filled.last().push("…")
+    filled.last().push((glyph: "…", location: none))
     return filled
   }
 
@@ -150,13 +179,13 @@
   let i = 0
   while i < dots.len() {
     let run = dots.slice(i, calc.min(i + bucket, dots.len()))
-    glyphs.push(if run.contains("●") {
+    glyphs.push((glyph: if run.any(d => d.glyph == "●") {
       "●"
-    } else if run.first() == "•" {
+    } else if run.first().glyph == "•" {
       "•"
     } else {
       "◦"
-    })
+    }, location: none))
     i += bucket
   }
   pack-rows(glyphs, widths, available-width, 0pt)
@@ -294,8 +323,8 @@
 ///
 /// Titles are set at `header-title-size`, aligned left in their columns, and
 /// only the current section is highlighted; the others are dimmed with
-/// `header-dim-color`. The tracker's height is bounded (see `render-tracker`),
-/// and it is optional.
+/// `header-dim-color`. Each title links to the first slide of its section. The
+/// tracker's height is bounded (see `render-tracker`), and it is optional.
 ///
 /// # Parameters
 /// - `theme` (dictionary): Theme configuration.
@@ -307,6 +336,12 @@
 #let create-header(theme, width, tracker: true) = {
   context {
     set text(size: header-title-size, weight: "regular")
+
+    // A document-wide `show link: underline` wraps every link, the section
+    // titles included. Drawing the links plain keeps the header's appearance
+    // unchanged: unwrapping the underline leaves the link, and its click
+    // target, in place. Scoped to the header, so other links keep their styling.
+    show underline: it => it.body
 
     let all-slides = query(selector(heading))
     if all-slides.len() == 0 { return }
@@ -320,6 +355,9 @@
     let active-color = theme.sub-text
 
     let section-title = ""
+    // The location of the heading that opened the section being collected, so
+    // that the section title can link back to the start of its slides.
+    let section-location = none
     let dots = ()
     // Index of the heading that opened the section being collected, so that the
     // section can be matched against the current slide once it is closed.
@@ -334,6 +372,7 @@
           sections.push((
             title: section-title,
             dots: dots,
+            location: section-location,
             // `i` is the heading that closes this section, so the section owns
             // the slides in `section-start..i`. Only the one holding the current
             // slide is highlighted: highlighting a section as soon as it starts
@@ -342,17 +381,22 @@
           ))
         }
         section-title = utils.heading-title(slide.body)
+        section-location = slide.location()
         section-start = i
         dots = ()
         continue
       }
 
-      dots.push(if i < current-slide-idx { "•" } else if i == current-slide-idx { "●" } else { "◦" })
+      dots.push((
+        glyph: if i < current-slide-idx { "•" } else if i == current-slide-idx { "●" } else { "◦" },
+        location: slide.location(),
+      ))
     }
     if section-title != "" or dots.len() > 0 {
       sections.push((
         title: section-title,
         dots: dots,
+        location: section-location,
         current: section-start <= current-slide-idx,
       ))
     }
@@ -386,6 +430,14 @@
         title = truncate-title(title, title-size, cell-width, title-lines)
       }
 
+      // The title jumps back to the first slide of its section. A link to a
+      // location looks like plain text by default, so the header keeps its
+      // appearance and only gains the click target.
+      let title-label = header-text(size: title-size, fill: color)[#title]
+      if section.location != none {
+        title-label = link(section.location, title-label)
+      }
+
       // No tracker means no rows, which is what an empty `render-tracker` result
       // already spreads to.
       let rows = if tracker {
@@ -410,7 +462,7 @@
             // Top, not the default middle: a one-line title would otherwise
             // float inside the fixed-height box and lift its tracker away from
             // the trackers of the neighbouring cells.
-            align(left + top, header-text(size: title-size, fill: color)[#title]),
+            align(left + top, title-label),
           ),
           v(0.2em),
         )
@@ -424,7 +476,7 @@
           columns: 1,
           v(0.1em),
           ..title-box,
-          ..rows.map(row => align(left, header-text(fill: color)[#row.join()])),
+          ..rows.map(row => align(left, tracker-row(row, color))),
         )
       ])
     }

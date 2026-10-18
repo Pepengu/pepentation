@@ -181,8 +181,10 @@ The header is a fixed-height navigation aid: one left-aligned column per
 section, the current section highlighted and the rest dimmed, with dots tracking
 position within a section. Titles are typeset at a fixed size, wrap to at most
 two lines and are truncated after that; shorten one with a header label via
-`metadata((header: ".."))`. Disable the header with `header: false`, or just the
-dots with `tracker: false`.
+`metadata((header: ".."))`. Clicking a section name jumps to that section's first
+slide, and clicking a dot jumps to the slide it marks; the collapsed glyphs of
+an overlong tracker (a trailing ellipsis or a run marker) are not clickable.
+Disable the header with `header: false`, or just the dots with `tracker: false`.
 
 The footer is a band of three blocks — authors and institute (left, widest),
 title (center), date and page (right). It shrinks text before wrapping and grows
