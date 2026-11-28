@@ -8,7 +8,7 @@ description = "Convenient slides for your university's presentations."
 repository = "https://github.com/pepengu/pepentation"
 keywords = ["slides", "presentation", "beamer"]
 categories = ["presentation"]
-compiler = "0.13.0"
+compiler = "0.15.0"
 exclude = ["/screenshots/", "/tests/", "/.github/", "*.pdf"]
 
 [template]

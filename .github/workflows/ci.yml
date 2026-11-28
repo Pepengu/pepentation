@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        typst-version: ["0.13.0", "0.14.2"]
+        typst-version: ["0.15.0", "0.15.1"]
     steps:
       - uses: actions/checkout@v4
 
@@ -25,6 +25,22 @@ jobs:
           cp -r typst.toml lib.typ src template screenshots "/tmp/packages/preview/pepentation/$version/"
           typst compile --package-path /tmp/packages template/main.typ /tmp/main.pdf
 
+      - name: Export the pdfpc sidecar through a bundle
+        run: |
+          rm -rf /tmp/bundle-out
+          typst compile --package-path /tmp/packages --features bundle --format bundle template/bundle.typ /tmp/bundle-out/
+          test -f /tmp/bundle-out/main.pdf
+          test -f /tmp/bundle-out/main.pdfpc
+          python3 - <<'PY'
+          import json
+          with open("/tmp/bundle-out/main.pdfpc") as f:
+              data = json.load(f)
+          assert data["pdfpcFormat"] == 2, data
+          notes = {p["label"]: p["note"] for p in data["pages"] if "note" in p}
+          assert "Open with a short greeting" in notes["4"], notes
+          print("bundle sidecar ok:", notes)
+          PY
+
       - name: Init and compile the template from the package
         run: |
           version=$(python3 -c "import tomllib; print(tomllib.load(open('typst.toml','rb'))['package']['version'])")
@@ -37,6 +53,22 @@ jobs:
           typst compile --root . tests/smoke.typ /tmp/smoke.pdf
           typst compile --root . tests/styles.typ /tmp/styles.pdf
           typst compile --root . tests/config.typ /tmp/config.pdf
+          typst compile --root . tests/notes.typ /tmp/notes.pdf
+
+      - name: Export the pdfpc payload
+        run: |
+          typst eval --root . --pretty 'query(<pepentation-pdfpc>).first().value' --in tests/notes.typ > /tmp/notes.pdfpc
+          python3 - <<'PY'
+          import json
+          with open("/tmp/notes.pdfpc") as f:
+              data = json.load(f)
+          assert data["pdfpcFormat"] == 2, data
+          notes = {p["label"]: p["note"] for p in data["pages"] if "note" in p}
+          assert "plain note for the first slide" in notes["4"], notes
+          assert "## Markdown note" in notes["4"], notes
+          assert notes["5"] == "A second slide note.", notes
+          print("pdfpc payload ok:", notes)
+          PY
 
       - name: Reject unknown configuration keys
         run: |

@@ -16,10 +16,11 @@ Pepentation is a Typst template for clean, academic presentations.
 - Navigation header with a progress tracker and an interactive table of contents.
 - Automatic 3-column footer: authors, title, date/page.
 - Nine styled content blocks and grid-based cards.
+- Speaker notes exported to a pdfpc sidecar.
 
 ## Setup
 
-Import the published package:
+Pepentation requires Typst 0.15 or newer. Import the published package:
 
 ```typst
 #import "@preview/pepentation:0.4.0": *
@@ -131,6 +132,72 @@ height of the tallest. Cards also support numbering, per-cell options,
 )
 ```
 
+## Speaker Notes
+
+Notes for the lecturer stay off the slide and are exported to a `.pdfpc` sidecar
+that presenter consoles such as [pdfpc](https://pdfpc.github.io/) show on the
+speaker screen. Add a note anywhere in a slide body:
+
+```typst
+#show: setup-presentation.with(speaker-notes: true)
+
+== Motivation
+#speaker-note[Spend a minute on the problem statement.]
+#speaker-note(```md
+## Reminders
+- speak slowly
+- mention the demo
+```)
+```
+
+A `raw` block is passed through as Markdown (rendered by pdfpc); any other
+content is flattened to plain text. Notes are invisible in the slide itself.
+
+### Exporting the sidecar
+
+Set `speaker-notes: true`, then build with a bundle export. One command writes
+both the PDF and the `.pdfpc` sidecar:
+
+```sh
+typst compile --features bundle --format bundle bundle.typ out/
+# -> out/main.pdf and out/main.pdfpc
+```
+
+Bundle export is experimental, so it needs `--features bundle` (or
+`TYPST_FEATURES=bundle`), and it is not available in the Typst web app. Put the
+deck in a document and call `pdfpc-bundle-assets()` at the top level; a normal
+deck can be pulled straight into the bundle with `include`:
+
+```typst
+// bundle.typ
+#import "@preview/pepentation:0.4.0": pdfpc-bundle-assets
+
+#pdfpc-bundle-assets()
+
+#document("main.pdf", include "main.typ")
+```
+
+Without the bundle target, the same payload can be extracted with `typst eval`
+(or the deprecated `typst query`) after compiling:
+
+```sh
+typst compile main.typ main.pdf
+typst eval --root . --pretty 'query(<pepentation-pdfpc>).first().value' --in main.typ > main.pdfpc
+```
+
+### Presenting
+
+[pdfpc](https://pdfpc.github.io/) reads the sidecar automatically. Install it
+(`apt install pdfpc`, `dnf install pdfpc`, `pacman -S pdfpc`) and open the PDF:
+
+```sh
+pdfpc main.pdf
+```
+
+[pympress](https://github.com/Cimbali/pympress) does not read `.pdfpc`; it shows
+notes from PDF annotations or rendered notes pages instead. That layout is not
+produced yet and is left for a future release.
+
 ## Themes
 
 Pepentation resolves a theme dictionary over its defaults. Presets (each with a
@@ -216,6 +283,7 @@ instead of dropping information.
 | `header` | Show the navigation header | `true` |
 | `tracker` | Show progress dots in the header | `true` |
 | `locale` | Language, `"EN"` or `"RU"` | `"EN"` |
+| `speaker-notes` | Collect speaker notes into a pdfpc payload | `false` |
 | `height` | Slide height (aspect ratio fixed at 16:10) | `12cm` |
 
 Configuration dictionaries are checked strictly: a key that the package does not

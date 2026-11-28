@@ -24,9 +24,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   progress dots jump to the slide they mark. The collapsed glyphs of an
   overlong tracker (a trailing ellipsis or a run marker) are not clickable.
   Header links stay plain even when the document styles links.
+- `speaker-note`: invisible notes attached to a slide, collected with
+  `setup-presentation(speaker-notes: true)` into a `<pepentation-pdfpc>`
+  payload. `pdfpc-bundle-assets()` writes it to a `.pdfpc` sidecar read by
+  pdfpc, next to the PDF in a single bundle compile; outside a bundle the
+  payload can be extracted with `typst eval` or `typst query`.
 
 ### Changed
 
+- The minimum compiler is now Typst 0.15.0. In that target,
+  `pdfpc-bundle-assets()` writes the speaker-note sidecar next to the PDF in a
+  single bundle compile (`typst compile --features bundle --format bundle`);
+  bundle export is experimental and unavailable in the web app.
 - The footer no longer truncates: it shrinks its text toward
   `footer.min-text-size` and grows the band within `footer.max-lines`, and fails
   the build with a message instead of dropping information when it cannot fit.
@@ -44,9 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The top-level `theme-state` binding is no longer exported; read the live theme
   with `active-theme()` (or the `theme-color`, `theme-text` and `theme-box`
   helpers).
-- The internal modules (`utils`, `layout`, `blocks`, `cards`, `toc`) are no
-  longer part of the public surface: `import ...: *` brings the documented API
-  and the `themes` presets only.
+- The internal modules (`utils`, `layout`, `blocks`, `cards`, `notes`, `toc`)
+  are no longer part of the public surface: `import ...: *` brings the
+  documented API and the `themes` presets only.
 
 ### Fixed
 
@@ -54,8 +63,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Footer and bullet-point tracker misalignment.
 - A `card-grid` `none` placed after cells with explicit coordinates no longer
   collides with them.
-- The package now compiles on its declared minimum compiler (0.13.0):
-  `array.join`'s `default` parameter is not used.
 - Package hygiene: the template imports the registry path, and the README
   examples compile.
 

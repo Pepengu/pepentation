@@ -2,6 +2,8 @@
 #import "layout.typ"
 #import "blocks.typ"
 #import "cards.typ"
+#import "notes.typ"
+#import "bundle.typ"
 #import "themes.typ" as themes
 #import "toc.typ"
 
@@ -83,6 +85,42 @@
 /// #failure[An unsuccessful outcome.]
 /// ```
 #let failure = blocks.failure
+
+/// Attaches a speaker note to the current slide.
+///
+/// The note stays invisible on the slide and is collected into a `.pdfpc`
+/// sidecar that presenter consoles such as `pdfpc` display on the speaker
+/// screen. Enable the sidecar with `speaker-notes: true` in
+/// `setup-presentation`. A `raw` block is treated as Markdown; any other
+/// content is flattened to plain text.
+///
+/// = Example
+/// ```typ
+/// == Slide
+/// #speaker-note[Greet the audience.]
+/// ```
+///
+/// = Parameters
+/// - `body` (content): The note.
+#let speaker-note = notes.speaker-note
+
+/// Writes the speaker notes of every presentation in a Typst 0.15 bundle export
+/// to a `.pdfpc` sidecar next to its PDF.
+///
+/// Call it at the top level of the file, outside every `#document(..)`, and
+/// compile with `--features bundle --format bundle`. Outside a bundle export it
+/// does nothing.
+///
+/// = Example
+/// ```typ
+/// #pdfpc-bundle-assets()
+///
+/// #document("deck.pdf", include "deck.typ")
+/// ```
+///
+/// = Parameters
+/// - `pretty` (boolean, default: `true`): Pretty-print the JSON.
+#let pdfpc-bundle-assets = bundle.pdfpc-bundle-assets
 
 /// A card: a tinted panel with an accent bar, a title and a body.
 ///
@@ -371,6 +409,10 @@
 /// - `header` (boolean, default: `true`): Show the navigation header.
 /// - `tracker` (boolean, default: `true`): Draw the progress dots in the header.
 /// - `locale` (string, default: `"EN"`): `"EN"` or `"RU"`.
+/// - `speaker-notes` (boolean, default: `false`): Collect `speaker-note` markers
+///   into a pdfpc payload. Write it to a `.pdfpc` sidecar with
+///   `pdfpc-bundle-assets()` in a bundle export, or extract it with `typst
+///   eval`. See the README.
 /// - `content` (content): The content of the presentation.
 #let setup-presentation(
   title-slide: none,
@@ -381,6 +423,7 @@
   header: true,
   tracker: true,
   locale: "EN",
+  speaker-notes: false,
   content
 ) = {
   assert(locale in ("RU", "EN"), message: "pepentation: locale must be \"RU\" or \"EN\", got " + repr(locale))
@@ -585,4 +628,8 @@ show heading.where(level: 1): it => {
   show heading.where(level: 3): it => render-slide(it.body)
 
   content
+
+  if speaker-notes {
+    notes.pdfpc-payload()
+  }
 }

@@ -15,16 +15,25 @@
   ),
   table-of-contents: "detailed",
   header: true,
-  locale: "EN"
+  locale: "EN",
+  speaker-notes: true
 )
 
 = Section Name
 
 == Slide Title
 
+#speaker-note[Open with a short greeting before the first point.]
+
 This is a slide with a title
 
 #lorem(100)
+
+#speaker-note(```md
+## Timing
+- about two minutes
+- leave room for questions
+```)
 
 // A slide without a title is omitted from the table of contents.
 ==
