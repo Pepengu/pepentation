@@ -3,15 +3,15 @@
 #show: setup-presentation.with(
   title-slide: (
     enable: true,
-    title: "Long version of the title",
-    authors: ("LastName1 FirstName1", "LastName2 FirstName2"),
-    institute: "University of SWAG",
+    title: "Presentation title",
+    authors: ("Presenter One", "Presenter Two"),
+    institute: "Example organization",
   ),
   footer: (
     enable: true,
-    title: "Title",
-    institute: "USWAG",
-    authors: ("Author1", "Author2", "Author3"),
+    title: "Short title",
+    institute: "Example org.",
+    authors: ("Presenter One", "Presenter Two"),
   ),
   table-of-contents: "detailed",
   header: true,

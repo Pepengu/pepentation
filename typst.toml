@@ -4,12 +4,12 @@ version = "0.4.0"
 entrypoint = "lib.typ"
 authors = ["Pepengu <https://github.com/pepengu>"]
 license = "MIT"
-description = "Convenient slides for your university's presentations."
+description = "Clean slides for presentations."
 repository = "https://github.com/pepengu/pepentation"
 keywords = ["slides", "presentation", "beamer"]
 categories = ["presentation"]
 compiler = "0.15.0"
-exclude = ["/screenshots/", "/tests/", "/.github/", "*.pdf"]
+exclude = ["/screenshots/", "/tests/", "/docs/", "/.github/", "*.pdf"]
 
 [template]
 path = "template"

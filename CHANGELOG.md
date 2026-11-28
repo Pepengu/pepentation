@@ -9,8 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `theme-ferris` and `theme-ferris-dark`: a warm Rust-orange preset moved from
-  the «Что такое Rust» lecture deck.
+- `theme-ferris` and `theme-ferris-dark`: a warm Rust-orange preset with a
+  neutral gray backdrop.
+
+### Documentation
+
+- Reworked the documentation into a short README and a `docs/` tree with guides
+  for slides, content blocks, cards, themes, the header and footer, speaker
+  notes, configuration, the API, development, upgrading, and troubleshooting.
+- Replaced example names and organizations with neutral placeholders and
+  refreshed the template PDF and screenshots.
 
 ## [0.4.0] - 2026-10-18
 
