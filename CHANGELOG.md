@@ -5,29 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-
-- `theme-ferris` and `theme-ferris-dark`: a warm Rust-orange preset with a
-  neutral gray backdrop.
-
-### Changed
-
-- The example deck's cards slide now combines a warning block with numbered
-  cards whose accent bars move between edges.
-
-### Documentation
-
-- Reworked the documentation into a short README and a `docs/` tree with guides
-  for slides, content blocks, cards, themes, the header and footer, speaker
-  notes, configuration, the API, development, upgrading, and troubleshooting.
-- Replaced example names and organizations with neutral placeholders and
-  refreshed the template PDF and screenshots.
-- Documented combining cards with content blocks and refreshed the cards
-  screenshot from the combined example.
-
-## [0.4.0] - 2026-10-18
+## [0.4.0] - 2026-11-28
 
 ### Added
 
@@ -51,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   payload. `pdfpc-bundle-assets()` writes it to a `.pdfpc` sidecar read by
   pdfpc, next to the PDF in a single bundle compile; outside a bundle the
   payload can be extracted with `typst eval` or `typst query`.
+- `theme-ferris` and `theme-ferris-dark`: a warm Rust-orange preset with a
+  neutral gray backdrop.
 
 ### Changed
 
@@ -69,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `block-code-background` is now `theme-block-code-background`,
   `card-code-background` is now `theme-card-code-background`, and
   `header-dim-color` is now `theme-header-dim-color`.
+- The example deck's cards slide now combines a warning block with numbered
+  cards whose accent bars move between edges.
 
 ### Removed
 
@@ -90,7 +72,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
-- Rewrote the README and refreshed the screenshots.
+- Reworked the documentation into a short README and a `docs/` tree with guides
+  for slides, content blocks, cards, themes, the header and footer, speaker
+  notes, configuration, the API, development, upgrading, and troubleshooting.
+- Replaced example names and organizations with neutral placeholders and
+  refreshed the template PDF and screenshots.
+- Documented combining cards with content blocks and refreshed the cards
+  screenshot from the combined example.
 
 ## [0.3.0] - 2026-09-30
 
