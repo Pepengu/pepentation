@@ -13,9 +13,9 @@ template uses neutral placeholders for presenters and organizations.
 | - | - |
 | ![Section slide](../screenshots/SectionSlide.png) | ![Content blocks](../screenshots/ContentBlocks.png) |
 
-| Cards |
+| Cards and content blocks |
 | - |
-| ![Cards](../screenshots/Cards.png) |
+| ![Cards and content blocks](../screenshots/Cards.png) |
 
 The package thumbnail is the same export as the title slide. See
 [`template/main.typ`](https://github.com/Pepengu/pepentation/blob/master/template/main.typ)

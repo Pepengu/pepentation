@@ -76,17 +76,24 @@ This is slide with no title
 
 #section-slide(title: "Cards", subtitle: "Laying a slide out in pieces")
 
-== A row of cards
+== Cards and blocks
 
-Cards are short panels with an accent bar down one side. `#card-grid` lays them
-out like `#grid` does, and gives every card in a row the height of the tallest
-one, so the row lines up along its bottom edge.
+Cards are short panels with an accent bar. `#card-grid` lays them out like
+`#grid` and gives every card in a row the height of the tallest. Use `edge` to
+move the bar to another side.
+
+#warning[
+  *Cards are for parallel pieces, not for one long point.*
+  Use a content block when a single idea needs the whole width.
+]
 
 #card-grid(
   columns: 3,
-  ("Ownership", [every value has exactly one owner]),
-  ("Borrowing", [many readers, or one writer]),
-  ("Lifetimes", [a reference cannot outlive its subject]),
+  edge: (left, top, right),
+  numbered: true,
+  ("Plan", [pick the message]),
+  ("Build", [write the slide]),
+  ("Check", [read it aloud]),
 )
 
 == Numbering, and a bar on each side

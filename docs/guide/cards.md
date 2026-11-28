@@ -143,6 +143,31 @@ A `grid.cell` keeps its own coordinates and size. Lines, headers, and footers ar
 passed through to the underlying grid; they are not cards, so they do not receive
 a number or an accent bar.
 
+## Cards with content blocks
+
+Cards and content blocks solve different problems. A block is one idea across
+the full width; cards are parallel ideas of equal weight. Combine them when a
+slide needs one takeaway and a set of supporting pieces.
+
+```typst
+#warning[
+  *Cards are for parallel pieces, not for one long point.*
+  Use a content block when a single idea needs the whole width.
+]
+
+#card-grid(
+  columns: 3,
+  edge: (left, top, right),
+  numbered: true,
+  ("Plan", [pick the message]),
+  ("Build", [write the slide]),
+  ("Check", [read it aloud]),
+)
+```
+
+The `edge` array moves the accent bar from the left side of the first card to
+the top of the second and the right of the third.
+
 ## Multiple cards on one slide
 
 `card-grid` sizes cards to the available text width. A slide can hold more than

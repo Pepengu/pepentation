@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `theme-ferris` and `theme-ferris-dark`: a warm Rust-orange preset with a
   neutral gray backdrop.
 
+### Changed
+
+- The example deck's cards slide now combines a warning block with numbered
+  cards whose accent bars move between edges.
+
 ### Documentation
 
 - Reworked the documentation into a short README and a `docs/` tree with guides
@@ -19,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   notes, configuration, the API, development, upgrading, and troubleshooting.
 - Replaced example names and organizations with neutral placeholders and
   refreshed the template PDF and screenshots.
+- Documented combining cards with content blocks and refreshed the cards
+  screenshot from the combined example.
 
 ## [0.4.0] - 2026-10-18
 

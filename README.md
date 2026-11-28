@@ -6,9 +6,9 @@ Pepentation is a Typst template for talks and technical presentations. It
 provides a navigation header, a table of contents, themed content blocks,
 grid-based cards, and speaker notes.
 
-| Title slide | Table of contents | Cards |
+| Title slide | Table of contents | Cards and blocks |
 | - | - | - |
-| ![Title slide](screenshots/TitleSlide.png) | ![Table of contents](screenshots/ToC.png) | ![Cards](screenshots/Cards.png) |
+| ![Title slide](screenshots/TitleSlide.png) | ![Table of contents](screenshots/ToC.png) | ![Cards and content blocks](screenshots/Cards.png) |
 
 ## Features
 

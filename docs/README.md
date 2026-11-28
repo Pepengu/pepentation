@@ -74,7 +74,7 @@ typst compile main.typ
 | - | - |
 | [Slides and sections](guide/slides.md) | Page geometry, headings, section metadata, and table-of-contents styles. |
 | [Content blocks](guide/blocks.md) | The nine styled blocks and how their colors follow the theme. |
-| [Cards](guide/cards.md) | `card` and `card-grid`, including spans, placement, and numbering. |
+| [Cards](guide/cards.md) | `card` and `card-grid`, including combining them with content blocks, spans, placement, and numbering. |
 | [Header and footer](guide/header-footer.md) | Navigation, progress dots, footer sizing, and overflow behavior. |
 | [Themes](guide/themes.md) | Presets, every theme key, and the theme accessor API. |
 | [Speaker notes](guide/speaker-notes.md) | Notes, `.pdfpc` export, and presenting with pdfpc. |
