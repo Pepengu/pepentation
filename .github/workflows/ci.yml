@@ -54,6 +54,7 @@ jobs:
           typst compile --root . tests/styles.typ /tmp/styles.pdf
           typst compile --root . tests/config.typ /tmp/config.pdf
           typst compile --root . tests/notes.typ /tmp/notes.pdf
+          typst compile --root . tests/dark.typ /tmp/dark.pdf
 
       - name: Export the pdfpc payload
         run: |

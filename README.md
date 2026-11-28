@@ -203,7 +203,8 @@ produced yet and is left for a future release.
 Pepentation resolves a theme dictionary over its defaults. Presets (each with a
 `-dark` variant): `theme-azure-breeze`, `theme-crimson-dawn`,
 `theme-forest-canopy`, `theme-deep-ocean`, `theme-twilight-violet`,
-`theme-golden-hour`, `theme-emerald-glow`. Customize by merging over a preset:
+`theme-golden-hour`, `theme-emerald-glow`, `theme-ferris`. Customize by
+merging over a preset:
 
 ```typst
 #show: setup-presentation.with(

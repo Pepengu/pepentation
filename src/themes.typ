@@ -513,3 +513,63 @@
     failure-color: rgb("#dc2626"),
   ),
 )
+
+/// Ferris - Warm Rust-orange theme with a neutral gray backdrop.
+#let theme-ferris = (
+  primary: rgb("#C2410C"),
+  secondary: rgb("#9A3412"),
+  background: rgb("#FAFAFA"),
+  main-text: rgb("#333333"),
+  sub-text: rgb("#FFFFFF"),
+  sub-text-dimmed: rgb("#FFF1EA"),
+  section-subtitle-size: 1em,
+  section-subtitle-position: "inside",
+  code-background: rgb("#F1F1F1"),
+  code-text: rgb("#2B2B2B"),
+  dark: false,
+  toc-background: rgb("#F2F2F2"),
+  toc-text: rgb("#3D3D3D"),
+  toc-stroke: rgb("#DADADA"),
+  card-background: rgb("#333333").transparentize(94%),
+  blocks: (
+    definition-color: rgb("#e5e7eb"),
+    warning-color: rgb("#fca5a5"),
+    remark-color: rgb("#fdba74"),
+    hint-color: rgb("#86efac"),
+    info-color: rgb("#7dd3fc"),
+    example-color: rgb("#c084fc"),
+    quote-color: rgb("#f3f4f6"),
+    success-color: rgb("#4ade80"),
+    failure-color: rgb("#f87171"),
+  ),
+)
+
+/// Ferris Dark - Dark variant of the ferris theme.
+#let theme-ferris-dark = (
+  primary: rgb("#C2410C"),
+  secondary: rgb("#9A3412"),
+  background: rgb("#1C1917"),
+  main-text: rgb("#E7E5E4"),
+  sub-text: rgb("#FFFFFF"),
+  sub-text-dimmed: rgb("#FFEDD5"),
+  section-subtitle-size: 1em,
+  section-subtitle-position: "inside",
+  code-background: rgb("#292524"),
+  code-text: rgb("#FDBA74"),
+  dark: true,
+  toc-background: rgb("#292524"),
+  toc-text: rgb("#E7E5E4"),
+  toc-stroke: rgb("#78716C"),
+  card-background: rgb("#E7E5E4").transparentize(94%),
+  blocks: (
+    definition-color: rgb("#44403C"),
+    warning-color: rgb("#991b1b"),
+    remark-color: rgb("#9a3412"),
+    hint-color: rgb("#166534"),
+    info-color: rgb("#075985"),
+    example-color: rgb("#581c87"),
+    quote-color: rgb("#292524"),
+    success-color: rgb("#15803d"),
+    failure-color: rgb("#dc2626"),
+  ),
+)
