@@ -60,13 +60,13 @@ project and start editing.
 
 ## Documentation
 
-- [Documentation index](https://github.com/Pepengu/pepentation/blob/master/docs/README.md)
+- [Documentation index](https://github.com/Pepengu/pepentation/blob/v0.4.0/docs/README.md)
   — installation, a first deck, and every guide.
-- [Configuration](https://github.com/Pepengu/pepentation/blob/master/docs/reference/configuration.md)
+- [Configuration](https://github.com/Pepengu/pepentation/blob/v0.4.0/docs/reference/configuration.md)
   — every option and its default.
-- [API reference](https://github.com/Pepengu/pepentation/blob/master/docs/reference/api.md)
+- [API reference](https://github.com/Pepengu/pepentation/blob/v0.4.0/docs/reference/api.md)
   — the public functions.
-- [Development](https://github.com/Pepengu/pepentation/blob/master/docs/development.md)
+- [Development](https://github.com/Pepengu/pepentation/blob/v0.4.0/docs/development.md)
   — local setup, tests, and releases.
 - [Changelog](CHANGELOG.md)
 
